@@ -4,20 +4,20 @@ import (
 	"fmt"
 	"strings"
 
-	"gorm.io/driver/mysql"
-	"gorm.io/driver/sqlite"
-	"gorm.io/gorm"
+	"github.com/ormy-go/mysql"
+	"github.com/ormy-go/ormy"
+	"github.com/ormy-go/sqlite"
 )
 
-var DB *gorm.DB
+var DB *ormy.DB
 
-func ConnectDB(dsn string) (db *gorm.DB) {
+func ConnectDB(dsn string) (db *ormy.DB) {
 	var err error
 
 	if strings.HasSuffix(dsn, "sqlite.db") {
-		db, err = gorm.Open(sqlite.Open(dsn), &gorm.Config{})
+		db, err = ormy.Open(sqlite.Open(dsn), &ormy.Config{})
 	} else {
-		db, err = gorm.Open(mysql.Open(dsn))
+		db, err = ormy.Open(mysql.Open(dsn))
 	}
 
 	if err != nil {

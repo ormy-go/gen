@@ -1,6 +1,6 @@
 package model
 
-import "gorm.io/gen"
+import "github.com/ormy-go/gen"
 
 // UserMethods defines the executable, dialect-neutral DIY SQL fixture.
 type UserMethods interface {

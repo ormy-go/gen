@@ -44,7 +44,7 @@ const (
 
 const (
 	createMethod = `
-	func new{{.ModelStructName}}(db *gorm.DB, opts ...gen.DOOption) {{.QueryStructName}} {
+	func new{{.ModelStructName}}(db *ormy.DB, opts ...gen.DOOption) {{.QueryStructName}} {
 		_{{.QueryStructName}} := {{.QueryStructName}}{}
 		{{if .UseGenericMode}}
 		_{{.QueryStructName}}.{{.QueryStructName}}Do.IWithDO = gen.WithDOFunc[{{.ReturnObject}}](_{{.QueryStructName}}.{{.QueryStructName}}Do.withDO)
@@ -59,7 +59,7 @@ const (
 			{{- if .ColumnName -}}_{{$.QueryStructName}}.{{.Name}} = field.New{{.GenType}}(tableName, "{{.ColumnName}}"){{- end -}}
 		{{- else -}}
 			_{{$.QueryStructName}}.{{.Relation.Name}} = {{$.QueryStructName}}{{.Relation.RelationshipName}}{{.Relation.Name}}{
-				db: db.Session(&gorm.Session{}),
+				db: db.Session(&ormy.Session{}),
 
 				{{.Relation.StructFieldInit}}
 			}
@@ -117,17 +117,17 @@ func ({{.S}} *{{.QueryStructName}}) updateTableName(table string) *{{.QueryStruc
 `
 
 	cloneMethod = `
-func ({{.S}} {{.QueryStructName}}) clone(db *gorm.DB) {{.QueryStructName}} {
+func ({{.S}} {{.QueryStructName}}) clone(db *ormy.DB) {{.QueryStructName}} {
 	{{.S}}.{{.QueryStructName}}Do.ReplaceConnPool(db.Statement.ConnPool){{range .Fields }}{{if .IsRelation}}
-  {{$.S}}.{{.Relation.Name}}.db = db.Session(&gorm.Session{Initialized: true})
+  {{$.S}}.{{.Relation.Name}}.db = db.Session(&ormy.Session{Initialized: true})
   {{$.S}}.{{.Relation.Name}}.db.Statement.ConnPool = db.Statement.ConnPool{{end}}{{end}}
 	return {{.S}}
 }
 `
 	replaceMethod = `
-func ({{.S}} {{.QueryStructName}}) replaceDB(db *gorm.DB) {{.QueryStructName}} {
+func ({{.S}} {{.QueryStructName}}) replaceDB(db *ormy.DB) {{.QueryStructName}} {
 	{{.S}}.{{.QueryStructName}}Do.ReplaceDB(db){{range .Fields}}{{if .IsRelation}}
-  {{$.S}}.{{.Relation.Name}}.db = db.Session(&gorm.Session{}){{end}}{{end}}
+  {{$.S}}.{{.Relation.Name}}.db = db.Session(&ormy.Session{}){{end}}{{end}}
 	return {{.S}}
 }
 `
@@ -171,11 +171,11 @@ type I{{.ModelStructName}}Do interface {
 	Debug() I{{.ModelStructName}}Do
 	WithContext(ctx context.Context) I{{.ModelStructName}}Do
 	WithResult(fc func(tx gen.Dao)) gen.ResultInfo
-	ReplaceDB(db *gorm.DB)
+	ReplaceDB(db *ormy.DB)
 	ReadDB() I{{.ModelStructName}}Do
 	WriteDB() I{{.ModelStructName}}Do
 	As(alias string) gen.Dao
-	Session(config *gorm.Session) I{{.ModelStructName}}Do
+	Session(config *ormy.Session) I{{.ModelStructName}}Do
 	Columns(cols ...field.Expr) gen.Columns
 	Clauses(conds ...clause.Expression) I{{.ModelStructName}}Do
 	Not(conds ...gen.Condition) I{{.ModelStructName}}Do
@@ -225,7 +225,7 @@ type I{{.ModelStructName}}Do interface {
 	Row() *sql.Row
 	Scan(result interface{}) (err error)
 	Returning(value interface{}, columns ...string) I{{.ModelStructName}}Do
-	UnderlyingDB() *gorm.DB
+	UnderlyingDB() *ormy.DB
 	schema.Tabler
 
 	{{range .Interfaces -}}
@@ -238,7 +238,7 @@ type I{{.ModelStructName}}Do interface {
 const (
 	relationStruct = `
 type {{$.QueryStructName}}{{$relationship}}{{$relation.Name}} struct{
-	db *gorm.DB
+	db *ormy.DB
 	
 	field.RelationField
 	
@@ -263,7 +263,7 @@ func (a {{$.QueryStructName}}{{$relationship}}{{$relation.Name}}) WithContext(ct
 	return &a
 }
 
-func (a {{$.QueryStructName}}{{$relationship}}{{$relation.Name}}) Session(session *gorm.Session) *{{$.QueryStructName}}{{$relationship}}{{$relation.Name}} {
+func (a {{$.QueryStructName}}{{$relationship}}{{$relation.Name}}) Session(session *ormy.Session) *{{$.QueryStructName}}{{$relationship}}{{$relation.Name}} {
 	a.db = a.db.Session(session)
 	return &a
 }
@@ -279,7 +279,7 @@ func (a {{$.QueryStructName}}{{$relationship}}{{$relation.Name}}) Unscoped() *{{
 
 `
 	relationTx = `
-type {{$.QueryStructName}}{{$relationship}}{{$relation.Name}}Tx struct{ tx *gorm.Association }
+type {{$.QueryStructName}}{{$relationship}}{{$relation.Name}}Tx struct{ tx *ormy.Association }
 
 func (a {{$.QueryStructName}}{{$relationship}}{{$relation.Name}}Tx) Find() (result {{if eq $relationship "HasMany" "ManyToMany"}}[]{{end}}*{{$relation.Type}}, err error) {
 	return result, a.tx.Find(&result)

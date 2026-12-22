@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"reflect"
 
-	"gorm.io/gorm"
-	"gorm.io/gorm/clause"
-	"gorm.io/gorm/schema"
+	"github.com/ormy-go/ormy"
+	"github.com/ormy-go/ormy/clause"
+	"github.com/ormy-go/ormy/schema"
 )
 
 // ValuerType delays conversion of a serializer value until GORM builds the statement.
@@ -21,7 +21,7 @@ type ValuerType struct {
 // GormValue converts Value with the serializer registered for Column.
 // Conversion errors are recorded on db and the returned expression still uses
 // a bind variable so statement construction remains parameterized.
-func (v ValuerType) GormValue(ctx context.Context, db *gorm.DB) (expr clause.Expr) {
+func (v ValuerType) GormValue(ctx context.Context, db *ormy.DB) (expr clause.Expr) {
 	stmt := db.Statement.Schema
 	field := stmt.LookUpField(v.Column)
 	newValue, err := v.Value.Value(ctx, field, reflect.ValueOf(v.Value), v.Value)
@@ -112,7 +112,7 @@ type schemaSerializerValue struct {
 	Value  interface{}
 }
 
-func (v schemaSerializerValue) GormValue(ctx context.Context, db *gorm.DB) clause.Expr {
+func (v schemaSerializerValue) GormValue(ctx context.Context, db *ormy.DB) clause.Expr {
 	expr := clause.Expr{SQL: "?", Vars: []interface{}{v.Value}}
 	if db == nil || db.Statement == nil || db.Statement.Schema == nil {
 		if db != nil {

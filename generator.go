@@ -16,17 +16,17 @@ import (
 	"sync"
 	"text/template"
 
+	"github.com/ormy-go/ormy"
+	"github.com/ormy-go/ormy/schema"
 	"golang.org/x/tools/go/packages"
 	"golang.org/x/tools/imports"
-	"gorm.io/gorm"
-	"gorm.io/gorm/schema"
 
-	"gorm.io/gen/helper"
-	"gorm.io/gen/internal/generate"
-	"gorm.io/gen/internal/model"
-	"gorm.io/gen/internal/parser"
-	tmpl "gorm.io/gen/internal/template"
-	"gorm.io/gen/internal/utils/pools"
+	"github.com/ormy-go/gen/helper"
+	"github.com/ormy-go/gen/internal/generate"
+	"github.com/ormy-go/gen/internal/model"
+	"github.com/ormy-go/gen/internal/parser"
+	tmpl "github.com/ormy-go/gen/internal/template"
+	"github.com/ormy-go/gen/internal/utils/pools"
 )
 
 // T generic type
@@ -108,7 +108,7 @@ func (g *Generator) SetLogger(logger Logger) {
 }
 
 // UseDB set db connection
-func (g *Generator) UseDB(db *gorm.DB) {
+func (g *Generator) UseDB(db *ormy.DB) {
 	if db != nil {
 		g.db = db
 	}

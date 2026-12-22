@@ -6,22 +6,22 @@ import (
 	"sort"
 	"strings"
 
-	"gorm.io/gen/field"
-	"gorm.io/gorm"
+	"github.com/ormy-go/gen/field"
+	"github.com/ormy-go/ormy"
 )
 
 // Column table column's info
 type Column struct {
-	gorm.ColumnType
+	ormy.ColumnType
 	TableName   string                                                        `gorm:"column:TABLE_NAME"` // source table containing the column
 	Indexes     []*Index                                                      `gorm:"-"`                 // indexes that include this column
 	UseScanType bool                                                          `gorm:"-"`                 // prefer driver ScanType over database type mapping
-	dataTypeMap map[string]func(columnType gorm.ColumnType) (dataType string) `gorm:"-"`
+	dataTypeMap map[string]func(columnType ormy.ColumnType) (dataType string) `gorm:"-"`
 	jsonTagNS   func(columnName string) string                                `gorm:"-"`
 }
 
 // SetDataTypeMap set data type map
-func (c *Column) SetDataTypeMap(m map[string]func(columnType gorm.ColumnType) (dataType string)) {
+func (c *Column) SetDataTypeMap(m map[string]func(columnType ormy.ColumnType) (dataType string)) {
 	c.dataTypeMap = m
 }
 
@@ -52,7 +52,7 @@ func (c *Column) ToField(nullable, coverable, signable, withDefaultTag bool) *Fi
 	}
 	switch {
 	case c.Name() == "deleted_at" && fieldType == "time.Time":
-		fieldType = "gorm.DeletedAt"
+		fieldType = "ormy.DeletedAt"
 	case coverable && c.needDefaultTag(c.defaultTagValue(), withDefaultTag):
 		fieldType = "*" + fieldType
 	case nullable && !strings.HasPrefix(fieldType, "*"):

@@ -1,8 +1,8 @@
 package main
 
 import (
-	"gorm.io/gen"
-	"gorm.io/gen/helper"
+	"github.com/ormy-go/gen"
+	"github.com/ormy-go/gen/helper"
 )
 
 var detail, data helper.Object

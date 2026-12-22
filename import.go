@@ -8,15 +8,15 @@ var (
 		"database/sql",
 		"strings",
 		"",
-		"gorm.io/gorm",
-		"gorm.io/gorm/schema",
-		"gorm.io/gorm/clause",
+		"github.com/ormy-go/ormy",
+		"github.com/ormy-go/ormy/schema",
+		"github.com/ormy-go/ormy/clause",
 		"",
-		"gorm.io/gen",
-		"gorm.io/gen/field",
-		"gorm.io/gen/helper",
+		"github.com/ormy-go/gen",
+		"github.com/ormy-go/gen/field",
+		"github.com/ormy-go/gen/helper",
 		"",
-		"gorm.io/plugin/dbresolver",
+		"github.com/ormy-go/dbresolver",
 	)
 	unitTestImportList = new(importPkgS).Add(
 		"context",
@@ -24,8 +24,12 @@ var (
 		"strconv",
 		"testing",
 		"",
-		"gorm.io/driver/sqlite",
-		"gorm.io/gorm",
+		"github.com/ormy-go/sqlite",
+		"github.com/ormy-go/ormy",
+		// Listed so that goimports doesn't pick gorm's packages of the same name from the module cache.
+		"github.com/ormy-go/ormy/clause",
+		"github.com/ormy-go/gen",
+		"github.com/ormy-go/gen/field",
 	)
 )
 

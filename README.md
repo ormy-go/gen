@@ -1,14 +1,11 @@
 # GORM Gen
 
+A fork of [gorm.io/gen](https://github.com/go-gorm/gen) for [ormy](https://github.com/ormy-go/ormy). To switch, change the import path to `github.com/ormy-go/gen`.
+
 Friendly & Safer GORM powered by Code Generation.
 
-[![Release](https://img.shields.io/github/v/release/go-gorm/gen)](https://github.com/go-gorm/gen/releases)
-[![Go Report Card](https://goreportcard.com/badge/github.com/go-gorm/gen)](https://goreportcard.com/report/github.com/go-gorm/gen)
 [![MIT license](https://img.shields.io/badge/license-MIT-brightgreen.svg)](https://opensource.org/licenses/MIT)
-[![OpenIssue](https://img.shields.io/github/issues/go-gorm/gen)](https://github.com/go-gorm/gen/issues?q=is%3Aopen+is%3Aissue)
-[![ClosedIssue](https://img.shields.io/github/issues-closed/go-gorm/gen)](https://github.com/go-gorm/gen/issues?q=is%3Aissue+is%3Aclosed)
-[![TODOs](https://badgen.net/https/api.tickgit.com/badgen/github.com/go-gorm/gen)](https://www.tickgit.com/browse?repo=github.com/go-gorm/gen)
-[![Go.Dev reference](https://img.shields.io/badge/go.dev-reference-blue?logo=go&logoColor=white)](https://pkg.go.dev/gorm.io/gen?tab=doc)
+[![Go.Dev reference](https://img.shields.io/badge/go.dev-reference-blue?logo=go&logoColor=white)](https://pkg.go.dev/github.com/ormy-go/gen)
 
 ## Overview
 
@@ -27,7 +24,7 @@ Friendly & Safer GORM powered by Code Generation.
 Install as a library:
 
 ```bash
-go get gorm.io/gen@latest
+go get github.com/ormy-go/gen@latest
 ```
 
 ### 1) Generate code
@@ -38,13 +35,13 @@ Create a generator entry (recommended: `cmd/gen/main.go`):
 package main
 
 import (
-	"gorm.io/driver/mysql"
-	"gorm.io/gen"
-	"gorm.io/gorm"
+	"github.com/ormy-go/mysql"
+	"github.com/ormy-go/gen"
+	"github.com/ormy-go/ormy"
 )
 
 func main() {
-	db, err := gorm.Open(mysql.Open("dsn"), &gorm.Config{})
+	db, err := ormy.Open(mysql.Open("dsn"), &ormy.Config{})
 	if err != nil {
 		panic(err)
 	}
@@ -76,14 +73,14 @@ package main
 import (
 	"context"
 
-	"gorm.io/driver/mysql"
-	"gorm.io/gorm"
+	"github.com/ormy-go/mysql"
+	"github.com/ormy-go/ormy"
 
 	"your/module/internal/dal/query"
 )
 
 func main() {
-	db, err := gorm.Open(mysql.Open("dsn"), &gorm.Config{})
+	db, err := ormy.Open(mysql.Open("dsn"), &ormy.Config{})
 	if err != nil {
 		panic(err)
 	}
@@ -139,7 +136,7 @@ Define an interface with SQL comments/templates:
 ```go
 package dal
 
-import "gorm.io/gen"
+import "github.com/ormy-go/gen"
 
 type UserMethods interface {
 	// FindByID

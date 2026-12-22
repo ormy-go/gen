@@ -3,10 +3,10 @@ package main
 import (
 	"strings"
 
-	"gorm.io/gen"
-	"gorm.io/gen/examples/conf"
-	"gorm.io/gen/examples/dal"
-	"gorm.io/gorm"
+	"github.com/ormy-go/gen"
+	"github.com/ormy-go/gen/examples/conf"
+	"github.com/ormy-go/gen/examples/dal"
+	"github.com/ormy-go/ormy"
 )
 
 func init() {
@@ -16,12 +16,12 @@ func init() {
 }
 
 // dataMap mapping relationship
-var dataMap = map[string]func(gorm.ColumnType) (dataType string){
+var dataMap = map[string]func(ormy.ColumnType) (dataType string){
 	// int mapping
-	"int": func(columnType gorm.ColumnType) (dataType string) { return "int32" },
+	"int": func(columnType ormy.ColumnType) (dataType string) { return "int32" },
 
 	// bool mapping
-	"tinyint": func(columnType gorm.ColumnType) (dataType string) {
+	"tinyint": func(columnType ormy.ColumnType) (dataType string) {
 		ct, _ := columnType.ColumnType()
 		if strings.HasPrefix(ct, "tinyint(1)") {
 			return "bool"

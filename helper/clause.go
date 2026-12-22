@@ -3,7 +3,7 @@ package helper
 import (
 	"strings"
 
-	"gorm.io/gorm/clause"
+	"github.com/ormy-go/ormy/clause"
 )
 
 // Cond ...

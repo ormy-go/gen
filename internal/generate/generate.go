@@ -5,10 +5,10 @@ import (
 	"regexp"
 	"strings"
 
-	"gorm.io/gorm"
-	"gorm.io/gorm/schema"
+	"github.com/ormy-go/ormy"
+	"github.com/ormy-go/ormy/schema"
 
-	"gorm.io/gen/internal/model"
+	"github.com/ormy-go/gen/internal/model"
 )
 
 /*
@@ -16,7 +16,7 @@ import (
 ** Provided by @qqxhb
  */
 
-func getFields(db *gorm.DB, conf *model.Config, columns []*model.Column) (fields []*model.Field) {
+func getFields(db *ormy.DB, conf *model.Config, columns []*model.Column) (fields []*model.Field) {
 	for _, col := range columns {
 		col.SetDataTypeMap(conf.DataTypeMap)
 		col.WithNS(conf.FieldJSONTagNS)
@@ -44,7 +44,7 @@ func getFields(db *gorm.DB, conf *model.Config, columns []*model.Column) (fields
 		m := create.Operator()(nil)
 		if m.Relation != nil {
 			if m.Relation.Model() != nil {
-				stmt := gorm.Statement{DB: db}
+				stmt := ormy.Statement{DB: db}
 				_ = stmt.Parse(m.Relation.Model())
 				if stmt.Schema != nil {
 					m.Relation.AppendChildRelation(ParseStructRelationShip(&stmt.Schema.Relationships)...)

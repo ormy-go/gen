@@ -9,7 +9,7 @@ var (
 	{{end -}}
 )
 
-func SetDefault(db *gorm.DB, opts ...gen.DOOption) {
+func SetDefault(db *ormy.DB, opts ...gen.DOOption) {
 	*Q = *Use(db,opts...)
 	{{range $name,$d :=.Data -}}
 	{{$d.ModelStructName}} = &Q.{{$d.ModelStructName}}
@@ -20,7 +20,7 @@ func SetDefault(db *gorm.DB, opts ...gen.DOOption) {
 
 // QueryMethod query method template
 const QueryMethod = `
-func Use(db *gorm.DB, opts ...gen.DOOption) *Query {
+func Use(db *ormy.DB, opts ...gen.DOOption) *Query {
 	return &Query{
 		db: db,
 		{{range $name,$d :=.Data -}}
@@ -30,7 +30,7 @@ func Use(db *gorm.DB, opts ...gen.DOOption) *Query {
 }
 
 type Query struct{
-	db *gorm.DB
+	db *ormy.DB
 
 	{{range $name,$d :=.Data -}}
 	{{$d.ModelStructName}} {{$d.QueryStructName}}
@@ -39,9 +39,9 @@ type Query struct{
 
 func (q *Query) Available() bool { return q.db != nil }
 
-func (q *Query) UnderlyingDB() *gorm.DB { return q.db }
+func (q *Query) UnderlyingDB() *ormy.DB { return q.db }
 
-func (q *Query) clone(db *gorm.DB) *Query {
+func (q *Query) clone(db *ormy.DB) *Query {
 	return &Query{
 		db: db,
 		{{range $name,$d :=.Data -}}
@@ -58,7 +58,7 @@ func (q *Query) WriteDB() *Query {
 	return q.clone(q.db.Clauses(dbresolver.Write))
 }
 
-func (q *Query) ReplaceDB(db *gorm.DB) *Query {
+func (q *Query) ReplaceDB(db *ormy.DB) *Query {
 	return &Query{
 		db: db,
 		{{range $name,$d :=.Data -}}
@@ -82,7 +82,7 @@ func (q *Query) WithContext(ctx context.Context) *queryCtx  {
 }
 
 func (q *Query) Transaction(fc func(tx *Query) error, opts ...*sql.TxOptions) error {
-	return q.db.Transaction(func(tx *gorm.DB) error { return fc(q.clone(tx)) }, opts...)
+	return q.db.Transaction(func(tx *ormy.DB) error { return fc(q.clone(tx)) }, opts...)
 }
 
 func (q *Query) Begin(opts ...*sql.TxOptions) *QueryTx {
@@ -118,7 +118,7 @@ const QueryMethodTest = `
 
 const _gen_test_db_name = "gen_test.db"
 
-var _gen_test_db *gorm.DB
+var _gen_test_db *ormy.DB
 var _gen_test_once sync.Once
 
 func init() {
@@ -129,7 +129,7 @@ func init() {
 func InitializeDB() {
 	_gen_test_once.Do(func() {
 		var err error
-		_gen_test_db, err = gorm.Open(sqlite.Open(_gen_test_db_name), &gorm.Config{})
+		_gen_test_db, err = ormy.Open(sqlite.Open(_gen_test_db_name), &ormy.Config{})
 		if err != nil {
 			panic(fmt.Errorf("open sqlite %q fail: %w", _gen_test_db_name, err))
 		}

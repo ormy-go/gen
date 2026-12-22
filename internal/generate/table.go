@@ -4,9 +4,9 @@ import (
 	"context"
 	"errors"
 
-	"gorm.io/gorm"
+	"github.com/ormy-go/ormy"
 
-	"gorm.io/gen/internal/model"
+	"github.com/ormy-go/gen/internal/model"
 )
 
 // ITableInfo table info interface
@@ -15,14 +15,14 @@ type ITableInfo interface {
 	GetTableColumns(schemaName string, tableName string) (result []*model.Column, err error)
 
 	// GetTableIndex returns indexes declared for a table.
-	GetTableIndex(schemaName string, tableName string) (indexes []gorm.Index, err error)
+	GetTableIndex(schemaName string, tableName string) (indexes []ormy.Index, err error)
 }
 
-func getTableInfo(db *gorm.DB) ITableInfo {
+func getTableInfo(db *ormy.DB) ITableInfo {
 	return &tableInfo{db}
 }
 
-func getTableComment(db *gorm.DB, tableName string) string {
+func getTableComment(db *ormy.DB, tableName string) string {
 	table, err := getTableType(db, tableName)
 	if err != nil || table == nil {
 		return ""
@@ -33,14 +33,14 @@ func getTableComment(db *gorm.DB, tableName string) string {
 	return ""
 }
 
-func getTableType(db *gorm.DB, tableName string) (result gorm.TableType, err error) {
+func getTableType(db *ormy.DB, tableName string) (result ormy.TableType, err error) {
 	if db == nil || db.Migrator() == nil {
 		return
 	}
 	return db.Migrator().TableType(tableName)
 }
 
-func getTableColumns(db *gorm.DB, schemaName string, tableName string, indexTag bool) (result []*model.Column, err error) {
+func getTableColumns(db *ormy.DB, schemaName string, tableName string, indexTag bool) (result []*model.Column, err error) {
 	if db == nil {
 		return nil, errors.New("gorm db is nil")
 	}
@@ -70,7 +70,7 @@ func getTableColumns(db *gorm.DB, schemaName string, tableName string, indexTag 
 	return result, nil
 }
 
-type tableInfo struct{ *gorm.DB }
+type tableInfo struct{ *ormy.DB }
 
 // GetTableColumns  struct
 func (t *tableInfo) GetTableColumns(schemaName string, tableName string) (result []*model.Column, err error) {
@@ -85,6 +85,6 @@ func (t *tableInfo) GetTableColumns(schemaName string, tableName string) (result
 }
 
 // GetTableIndex  index
-func (t *tableInfo) GetTableIndex(schemaName string, tableName string) (indexes []gorm.Index, err error) {
+func (t *tableInfo) GetTableIndex(schemaName string, tableName string) (indexes []ormy.Index, err error) {
 	return t.Migrator().GetIndexes(tableName)
 }

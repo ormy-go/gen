@@ -7,13 +7,13 @@ import (
 	"reflect"
 	"strings"
 
-	"gorm.io/gorm"
-	"gorm.io/gorm/callbacks"
-	"gorm.io/gorm/clause"
-	"gorm.io/gorm/schema"
+	"github.com/ormy-go/ormy"
+	"github.com/ormy-go/ormy/callbacks"
+	"github.com/ormy-go/ormy/clause"
+	"github.com/ormy-go/ormy/schema"
 
-	"gorm.io/gen/field"
-	"gorm.io/gen/helper"
+	"github.com/ormy-go/gen/field"
+	"github.com/ormy-go/gen/helper"
 )
 
 // ResultInfo query/execute info
@@ -27,10 +27,10 @@ type ResultInfo struct {
 var _ Dao = new(DO)
 
 // DO (data object): implement basic query methods
-// the structure embedded with a *gorm.DB, and has a element item "alias" will be used when used as a sub query
+// the structure embedded with a *ormy.DB, and has a element item "alias" will be used when used as a sub query
 type DO struct {
 	*DOConfig
-	db        *gorm.DB
+	db        *ormy.DB
 	alias     string // for subquery
 	modelType reflect.Type
 	tableName string
@@ -38,25 +38,25 @@ type DO struct {
 	backfillData interface{}
 }
 
-func (d DO) getInstance(db *gorm.DB) *DO {
+func (d DO) getInstance(db *ormy.DB) *DO {
 	d.db = db
 	return &d
 }
 
-type doOptions func(*gorm.DB) *gorm.DB
+type doOptions func(*ormy.DB) *ormy.DB
 
 var (
 	// Debug use DB in debug mode
-	Debug doOptions = func(db *gorm.DB) *gorm.DB { return db.Debug() }
+	Debug doOptions = func(db *ormy.DB) *ormy.DB { return db.Debug() }
 )
 
-// UseDB specify a db connection(*gorm.DB)
-func (d *DO) UseDB(db *gorm.DB, opts ...DOOption) {
+// UseDB specify a db connection(*ormy.DB)
+func (d *DO) UseDB(db *ormy.DB, opts ...DOOption) {
 	ctx := context.Background()
 	if db.Statement != nil && db.Statement.Context != nil {
 		ctx = db.Statement.Context
 	}
-	db = db.Session(&gorm.Session{Context: ctx})
+	db = db.Session(&ormy.Session{Context: ctx})
 	d.db = db
 	config := &DOConfig{}
 	for _, opt := range opts {
@@ -70,20 +70,20 @@ func (d *DO) UseDB(db *gorm.DB, opts ...DOOption) {
 }
 
 // ReplaceDB replace db connection
-func (d *DO) ReplaceDB(db *gorm.DB) {
-	d.db = db.Session(&gorm.Session{})
+func (d *DO) ReplaceDB(db *ormy.DB) {
+	d.db = db.Session(&ormy.Session{})
 }
 
 // ReplaceConnPool replace db connection pool
-func (d *DO) ReplaceConnPool(pool gorm.ConnPool) {
-	d.db = d.db.Session(&gorm.Session{Initialized: true}).Session(&gorm.Session{})
+func (d *DO) ReplaceConnPool(pool ormy.ConnPool) {
+	d.db = d.db.Session(&ormy.Session{Initialized: true}).Session(&ormy.Session{})
 	d.db.Statement.ConnPool = pool
 }
 
 // UseModel specify a data model structure as a source for table name
 func (d *DO) UseModel(model interface{}) {
 	d.modelType = d.indirect(model)
-	d.db = d.db.Model(model).Session(&gorm.Session{})
+	d.db = d.db.Model(model).Session(&ormy.Session{})
 	err := d.db.Statement.Parse(model)
 	if err != nil {
 		panic(fmt.Errorf("Cannot parse model: %+v\n%w", model, err))
@@ -101,7 +101,7 @@ func (d *DO) indirect(value interface{}) reflect.Type {
 
 // UseTable specify table name
 func (d *DO) UseTable(tableName string) {
-	d.db = d.db.Table(tableName).Session(new(gorm.Session))
+	d.db = d.db.Table(tableName).Session(new(ormy.Session))
 	//d.db.Statement.Schema.Table=tableName
 	d.tableName = tableName
 }
@@ -124,10 +124,10 @@ func (d DO) Returning(value interface{}, columns ...string) Dao {
 }
 
 // Session replace db with new session
-func (d *DO) Session(config *gorm.Session) Dao { return d.getInstance(d.db.Session(config)) }
+func (d *DO) Session(config *ormy.Session) Dao { return d.getInstance(d.db.Session(config)) }
 
 // UnderlyingDB return the underlying database connection
-func (d *DO) UnderlyingDB() *gorm.DB { return d.underlyingDB() }
+func (d *DO) UnderlyingDB() *ormy.DB { return d.underlyingDB() }
 
 // Quote return qutoed data
 func (d *DO) Quote(raw string) string { return d.db.Statement.Quote(raw) }
@@ -148,14 +148,14 @@ func (d *DO) buildCondition() []clause.Expression {
 func (d *DO) underlyingDO() *DO { return d }
 
 // underlyingDB return self.db
-func (d *DO) underlyingDB() *gorm.DB { return d.db }
+func (d *DO) underlyingDB() *ormy.DB { return d.db }
 
 func (d *DO) withError(err error) *DO {
 	if err == nil {
 		return d
 	}
 
-	newDB := d.db.Session(new(gorm.Session))
+	newDB := d.db.Session(new(ormy.Session))
 	_ = newDB.AddError(err)
 	return d.getInstance(newDB)
 }
@@ -175,7 +175,7 @@ func (d *DO) WithContext(ctx context.Context) Dao { return d.getInstance(d.db.Wi
 // Clauses specify Clauses
 func (d *DO) Clauses(conds ...clause.Expression) Dao {
 	if err := checkCondsWithChecker(conds, d.ClauseChecker); err != nil {
-		newDB := d.db.Session(new(gorm.Session))
+		newDB := d.db.Session(new(ormy.Session))
 		_ = newDB.AddError(err)
 		return d.getInstance(newDB)
 	}
@@ -262,7 +262,7 @@ func (d *DO) Order(columns ...field.Expr) Dao {
 
 func (d *DO) toOrderValue(columns ...field.Expr) string {
 	// eager build Columns
-	stmt := &gorm.Statement{DB: d.db.Statement.DB, Table: d.db.Statement.Table, Schema: d.db.Statement.Schema}
+	stmt := &ormy.Statement{DB: d.db.Statement.DB, Table: d.db.Statement.Table, Schema: d.db.Statement.Schema}
 
 	for i, c := range columns {
 		if i != 0 {
@@ -293,7 +293,7 @@ func (d *DO) Group(columns ...field.Expr) Dao {
 		return d
 	}
 
-	stmt := &gorm.Statement{DB: d.db.Statement.DB, Table: d.db.Statement.Table, Schema: d.db.Statement.Schema}
+	stmt := &ormy.Statement{DB: d.db.Statement.DB, Table: d.db.Statement.Table, Schema: d.db.Statement.Schema}
 
 	for i, c := range columns {
 		if i != 0 {
@@ -329,10 +329,10 @@ func (d *DO) Offset(offset int) Dao {
 
 // Scopes ...
 func (d *DO) Scopes(funcs ...func(Dao) Dao) Dao {
-	fcs := make([]func(*gorm.DB) *gorm.DB, len(funcs))
+	fcs := make([]func(*ormy.DB) *ormy.DB, len(funcs))
 	for i, f := range funcs {
 		sf := f
-		fcs[i] = func(tx *gorm.DB) *gorm.DB { return sf(d.getInstance(tx)).(*DO).db }
+		fcs[i] = func(tx *ormy.DB) *ormy.DB { return sf(d.getInstance(tx)).(*DO).db }
 	}
 	return d.getInstance(d.db.Scopes(fcs...))
 }
@@ -452,14 +452,14 @@ func (d *DO) Joins(field field.RelationField) Dao {
 		}))
 	}
 	if joins := field.GetJoins(); len(joins) > 0 {
-		args = append(args, func(db *gorm.DB) *gorm.DB {
+		args = append(args, func(db *ormy.DB) *ormy.DB {
 			//from := clause.From{Joins: toClauseJoins(joins...)}
 			//from.Joins = append(from.Joins, toClauseJoins(joins...)...)
 			return db.Clauses(clause.From{Joins: toClauseJoins(joins...)})
 		})
 	}
 	if columns := field.GetSelects(); len(columns) > 0 {
-		args = append(args, func(db *gorm.DB) *gorm.DB {
+		args = append(args, func(db *ormy.DB) *ormy.DB {
 			query, queryArgs := buildExpr4Select(db.Statement, columns...)
 			return db.Select(query, queryArgs...)
 		})
@@ -481,7 +481,7 @@ func (d *DO) Joins(field field.RelationField) Dao {
 					}
 				}
 				e.Vars = vs
-				newStmt := &gorm.Statement{DB: d.db.Statement.DB, Table: d.db.Statement.Table, Schema: d.db.Statement.Schema}
+				newStmt := &ormy.Statement{DB: d.db.Statement.DB, Table: d.db.Statement.Table, Schema: d.db.Statement.Schema}
 				e.Build(newStmt)
 				os = append(os, newStmt.SQL.String())
 			}
@@ -489,17 +489,17 @@ func (d *DO) Joins(field field.RelationField) Dao {
 		args = append(args, d.db.Order(strings.Join(os, ",")))
 	}
 	if clauses := field.GetClauses(); len(clauses) > 0 {
-		args = append(args, func(db *gorm.DB) *gorm.DB {
+		args = append(args, func(db *ormy.DB) *ormy.DB {
 			return db.Clauses(clauses...)
 		})
 	}
 	if funcs := field.GetScopes(); len(funcs) > 0 {
 		for _, f := range funcs {
-			args = append(args, (func(*gorm.DB) *gorm.DB)(f))
+			args = append(args, (func(*ormy.DB) *ormy.DB)(f))
 		}
 	}
 	if offset, limit := field.GetPage(); offset|limit != 0 {
-		args = append(args, func(db *gorm.DB) *gorm.DB {
+		args = append(args, func(db *ormy.DB) *ormy.DB {
 			return db.Offset(offset).Limit(limit)
 		})
 	}
@@ -511,7 +511,7 @@ func (d *DO) Joins(field field.RelationField) Dao {
 func (d *DO) Preload(field field.RelationField) Dao {
 	var args []interface{}
 	if joins := field.GetJoins(); len(joins) > 0 {
-		args = append(args, func(db *gorm.DB) *gorm.DB {
+		args = append(args, func(db *ormy.DB) *ormy.DB {
 			return db.Clauses(clause.From{Joins: toClauseJoins(joins...)})
 		})
 	}
@@ -519,28 +519,28 @@ func (d *DO) Preload(field field.RelationField) Dao {
 		args = append(args, toExpressionInterface(conds...)...)
 	}
 	if columns := field.GetSelects(); len(columns) > 0 {
-		args = append(args, func(db *gorm.DB) *gorm.DB {
+		args = append(args, func(db *ormy.DB) *ormy.DB {
 			query, queryArgs := buildExpr4Select(db.Statement, columns...)
 			return db.Select(query, queryArgs...)
 		})
 	}
 	if columns := field.GetOrderCol(); len(columns) > 0 {
-		args = append(args, func(db *gorm.DB) *gorm.DB {
+		args = append(args, func(db *ormy.DB) *ormy.DB {
 			return db.Order(d.toOrderValue(columns...))
 		})
 	}
 	if clauses := field.GetClauses(); len(clauses) > 0 {
-		args = append(args, func(db *gorm.DB) *gorm.DB {
+		args = append(args, func(db *ormy.DB) *ormy.DB {
 			return db.Clauses(clauses...)
 		})
 	}
 	if funcs := field.GetScopes(); len(funcs) > 0 {
 		for _, f := range funcs {
-			args = append(args, (func(*gorm.DB) *gorm.DB)(f))
+			args = append(args, (func(*ormy.DB) *ormy.DB)(f))
 		}
 	}
 	if offset, limit := field.GetPage(); offset|limit != 0 {
-		args = append(args, func(db *gorm.DB) *gorm.DB {
+		args = append(args, func(db *ormy.DB) *ormy.DB {
 			return db.Offset(offset).Limit(limit)
 		})
 	}
@@ -558,7 +558,7 @@ func (d *DO) UpdateFrom(q SubQuery) Dao {
 
 	tableName.WriteByte(',')
 	if _, ok := q.underlyingDB().Statement.Clauses["SELECT"]; ok || len(q.underlyingDB().Statement.Selects) > 0 {
-		tableName.WriteString("(" + q.underlyingDB().ToSQL(func(tx *gorm.DB) *gorm.DB { return tx.Table(q.underlyingDO().TableName()).Find(nil) }) + ")")
+		tableName.WriteString("(" + q.underlyingDB().ToSQL(func(tx *ormy.DB) *ormy.DB { return tx.Table(q.underlyingDO().TableName()).Find(nil) }) + ")")
 	} else {
 		d.db.Statement.QuoteTo(&tableName, q.underlyingDO().TableName())
 	}
@@ -570,7 +570,7 @@ func (d *DO) UpdateFrom(q SubQuery) Dao {
 	return d.getInstance(d.db.Clauses(clause.Update{Table: clause.Table{Name: tableName.String(), Raw: true}}))
 }
 
-func getFromClause(db *gorm.DB) *clause.From {
+func getFromClause(db *ormy.DB) *clause.From {
 	if db == nil || db.Statement == nil {
 		return &clause.From{}
 	}
@@ -617,7 +617,7 @@ func (d *DO) Last() (result interface{}, err error) {
 	return d.singleQuery(d.db.Last)
 }
 
-func (d *DO) singleQuery(query func(dest interface{}, conds ...interface{}) *gorm.DB) (result interface{}, err error) {
+func (d *DO) singleQuery(query func(dest interface{}, conds ...interface{}) *ormy.DB) (result interface{}, err error) {
 	if d.modelType == nil {
 		return d.singleScan()
 	}
@@ -640,7 +640,7 @@ func (d *DO) Find() (results interface{}, err error) {
 	return d.multiQuery(d.db.Find)
 }
 
-func (d *DO) multiQuery(query func(dest interface{}, conds ...interface{}) *gorm.DB) (results interface{}, err error) {
+func (d *DO) multiQuery(query func(dest interface{}, conds ...interface{}) *ormy.DB) (results interface{}, err error) {
 	if d.modelType == nil {
 		return d.findToMap()
 	}
@@ -658,7 +658,7 @@ func (d *DO) findToMap() (interface{}, error) {
 
 // FindInBatches ...
 func (d *DO) FindInBatches(dest interface{}, batchSize int, fc func(tx Dao, batch int) error) error {
-	return d.db.FindInBatches(dest, batchSize, func(tx *gorm.DB, batch int) error { return fc(d.getInstance(tx), batch) }).Error
+	return d.db.FindInBatches(dest, batchSize, func(tx *ormy.DB, batch int) error { return fc(d.getInstance(tx), batch) }).Error
 }
 
 // FirstOrInit ...
@@ -676,7 +676,7 @@ func (d *DO) Update(column field.Expr, value interface{}) (info ResultInfo, err 
 	tx := d.prepareTx()
 	columnStr := column.BuildColumn(d.db.Statement, field.WithoutQuote).String()
 
-	var result *gorm.DB
+	var result *ormy.DB
 	switch value := value.(type) {
 	case field.AssignExpr:
 		result = tx.Update(columnStr, value.AssignExpr())
@@ -728,7 +728,7 @@ func (d *DO) UpdateColumn(column field.Expr, value interface{}) (info ResultInfo
 	tx := d.prepareTx()
 	columnStr := column.BuildColumn(d.db.Statement, field.WithoutQuote).String()
 
-	var result *gorm.DB
+	var result *ormy.DB
 	switch value := value.(type) {
 	case field.Expr:
 		result = tx.UpdateColumn(columnStr, value.RawExpr())
@@ -758,7 +758,7 @@ func (d *DO) UpdateColumns(value interface{}) (info ResultInfo, err error) {
 }
 
 // prepareTx returns a transaction with backfillData model if available
-func (d *DO) prepareTx() *gorm.DB {
+func (d *DO) prepareTx() *ormy.DB {
 	tx := d.db
 	if d.backfillData != nil {
 		tx = tx.Model(d.backfillData)
@@ -769,7 +769,7 @@ func (d *DO) prepareTx() *gorm.DB {
 // assignSet fetch all set
 func (d *DO) assignSet(exprs []field.AssignExpr) (set clause.Set) {
 	set = d.assignSetWithoutAutoUpdate(exprs)
-	stmt := d.db.Session(&gorm.Session{}).Statement
+	stmt := d.db.Session(&ormy.Session{}).Statement
 	stmt.Dest = map[string]interface{}{}
 	return append(set, callbacks.ConvertToAssignments(stmt)...)
 }
@@ -794,7 +794,7 @@ func (d *DO) assignSetWithoutAutoUpdate(exprs []field.AssignExpr) (set clause.Se
 
 // Delete ...
 func (d *DO) Delete(models ...interface{}) (info ResultInfo, err error) {
-	var result *gorm.DB
+	var result *ormy.DB
 	tx := d.prepareTx()
 	if d.backfillData != nil && len(models) == 0 {
 		result = tx.Delete(d.backfillData)
@@ -813,7 +813,7 @@ func (d *DO) Delete(models ...interface{}) (info ResultInfo, err error) {
 
 // Count ...
 func (d *DO) Count() (count int64, err error) {
-	return count, d.db.Session(&gorm.Session{}).Count(&count).Error
+	return count, d.db.Session(&ormy.Session{}).Count(&count).Error
 }
 
 // Row ...
@@ -868,7 +868,7 @@ func (d *DO) AddError(err error) error {
 	return d.underlyingDB().AddError(err)
 }
 
-func toColExprFullName(stmt *gorm.Statement, columns ...field.Expr) []string {
+func toColExprFullName(stmt *ormy.Statement, columns ...field.Expr) []string {
 	return buildColExpr(stmt, columns, field.WithAll)
 }
 
@@ -879,7 +879,7 @@ func getColumnName(columns ...field.Expr) (result []string) {
 	return result
 }
 
-func buildColExpr(stmt *gorm.Statement, cols []field.Expr, opts ...field.BuildOpt) []string {
+func buildColExpr(stmt *ormy.Statement, cols []field.Expr, opts ...field.BuildOpt) []string {
 	results := make([]string, len(cols))
 	for i, c := range cols {
 		switch c.RawExpr().(type) {
@@ -893,7 +893,7 @@ func buildColExpr(stmt *gorm.Statement, cols []field.Expr, opts ...field.BuildOp
 	return results
 }
 
-func buildExpr4Select(stmt *gorm.Statement, exprs ...field.Expr) (query string, args []interface{}) {
+func buildExpr4Select(stmt *ormy.Statement, exprs ...field.Expr) (query string, args []interface{}) {
 	if len(exprs) == 0 {
 		return "", nil
 	}
@@ -902,7 +902,7 @@ func buildExpr4Select(stmt *gorm.Statement, exprs ...field.Expr) (query string, 
 		queryItems []string
 		offset     = len(stmt.Vars)
 	)
-	newStmt := &gorm.Statement{DB: stmt.DB, Table: stmt.Table, Schema: stmt.Schema, Vars: make([]interface{}, offset)}
+	newStmt := &ormy.Statement{DB: stmt.DB, Table: stmt.Table, Schema: stmt.Schema, Vars: make([]interface{}, offset)}
 	for _, e := range exprs {
 		sql, vars := e.BuildWithArgs(newStmt)
 		queryItems = append(queryItems, sql.String())
@@ -1011,7 +1011,7 @@ func Table(subQueries ...SubQuery) Dao {
 	}
 
 	return &DO{
-		db: subQueries[0].underlyingDO().db.Session(&gorm.Session{NewDB: true}).
+		db: subQueries[0].underlyingDO().db.Session(&ormy.Session{NewDB: true}).
 			Table(strings.Join(tablePlaceholder, ", "), tableExprs...),
 	}
 }

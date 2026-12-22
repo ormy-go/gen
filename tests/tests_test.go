@@ -6,17 +6,17 @@ import (
 	"os"
 	"testing"
 
-	"gorm.io/driver/mysql"
-	"gorm.io/gen"
-	"gorm.io/gorm"
-	"gorm.io/gorm/logger"
+	"github.com/ormy-go/gen"
+	"github.com/ormy-go/mysql"
+	"github.com/ormy-go/ormy"
+	"github.com/ormy-go/ormy/logger"
 )
 
 const (
 	mysqlDSN = "gen:gen@tcp(localhost:9910)/gen?charset=utf8&parseTime=True&loc=Local"
 )
 
-var DB *gorm.DB
+var DB *ormy.DB
 
 func TestMain(m *testing.M) {
 	// Keep local module-wide test runs database-free, but fail if CI omits its contract configuration.
@@ -88,7 +88,7 @@ func setupMySQLContract() (func() error, error) {
 	return cleanup, nil
 }
 
-func OpenTestConnection() (db *gorm.DB, err error) {
+func OpenTestConnection() (db *ormy.DB, err error) {
 	dbDSN := os.Getenv("GEN_DSN")
 	if os.Getenv("GORM_DIALECT") != "mysql" {
 		return nil, fmt.Errorf("unsupported contract dialect %q", os.Getenv("GORM_DIALECT"))
@@ -97,7 +97,7 @@ func OpenTestConnection() (db *gorm.DB, err error) {
 	if dbDSN == "" {
 		dbDSN = mysqlDSN
 	}
-	db, err = gorm.Open(mysql.Open(dbDSN), &gorm.Config{})
+	db, err = ormy.Open(mysql.Open(dbDSN), &ormy.Config{})
 
 	if err != nil {
 		return
@@ -113,7 +113,7 @@ func OpenTestConnection() (db *gorm.DB, err error) {
 }
 
 func RunMigrations() error {
-	db := DB.Session(&gorm.Session{})
+	db := DB.Session(&ormy.Session{})
 	ddl, err := GetDDL()
 	if err != nil {
 		return err

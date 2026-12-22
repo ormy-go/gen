@@ -6,17 +6,17 @@ import (
 	"sync"
 	"testing"
 
-	"gorm.io/gorm"
-	"gorm.io/gorm/clause"
-	"gorm.io/gorm/schema"
-	"gorm.io/gorm/utils/tests"
+	"github.com/ormy-go/ormy"
+	"github.com/ormy-go/ormy/clause"
+	"github.com/ormy-go/ormy/schema"
+	"github.com/ormy-go/ormy/utils/tests"
 )
 
-var db, _ = gorm.Open(tests.DummyDialector{}, nil)
+var db, _ = ormy.Open(tests.DummyDialector{}, nil)
 
-func GetStatement() *gorm.Statement {
+func GetStatement() *ormy.Statement {
 	user, _ := schema.Parse(&User{}, &sync.Map{}, db.NamingStrategy)
-	return &gorm.Statement{DB: db, Table: user.Table, Schema: user, Clauses: map[string]clause.Clause{}}
+	return &ormy.Statement{DB: db, Table: user.Table, Schema: user, Clauses: map[string]clause.Clause{}}
 }
 
 func CheckBuildExpr(t *testing.T, e Expr, result string, vars []interface{}) {
@@ -43,7 +43,7 @@ func BuildToString(e Expr) (string, []interface{}) {
 }
 
 type User struct {
-	gorm.Model
+	ormy.Model
 	Name string
 	Age  uint
 	// Birthday  *time.Time

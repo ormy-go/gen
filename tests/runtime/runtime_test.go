@@ -8,20 +8,20 @@ import (
 	"sort"
 	"testing"
 
-	"gorm.io/driver/sqlite"
-	"gorm.io/gen"
-	"gorm.io/gen/field"
-	fixture "gorm.io/gen/tests/fixture/model"
-	"gorm.io/gen/tests/fixture/query"
-	"gorm.io/gorm"
+	"github.com/ormy-go/gen"
+	"github.com/ormy-go/gen/field"
+	fixture "github.com/ormy-go/gen/tests/fixture/model"
+	"github.com/ormy-go/gen/tests/fixture/query"
+	"github.com/ormy-go/ormy"
+	"github.com/ormy-go/sqlite"
 )
 
 var _ func([]*string) field.AssignExpr = query.Q.User.Photos.Value
 
-func newSQLiteDB(t *testing.T) (*gorm.DB, *query.Query) {
+func newSQLiteDB(t *testing.T) (*ormy.DB, *query.Query) {
 	t.Helper()
 	path := filepath.Join(t.TempDir(), "runtime.db")
-	db, err := gorm.Open(sqlite.Open(path), &gorm.Config{})
+	db, err := ormy.Open(sqlite.Open(path), &ormy.Config{})
 	if err != nil {
 		t.Fatalf("open SQLite: %v", err)
 	}
@@ -44,7 +44,7 @@ func newSQLiteDB(t *testing.T) (*gorm.DB, *query.Query) {
 	return db, query.Use(db)
 }
 
-func seedRuntimeData(t *testing.T, db *gorm.DB) {
+func seedRuntimeData(t *testing.T, db *ormy.DB) {
 	t.Helper()
 	companies := []fixture.Company{{ID: 1, Name: "Acme"}, {ID: 2, Name: "Globex"}}
 	users := []fixture.User{
@@ -255,10 +255,10 @@ func TestGeneratedQueryWriteSafetyRelationsTransactionsAndErrors(t *testing.T) {
 	_, q := newSQLiteDB(t)
 	u := q.User.WithContext(context.Background())
 
-	if _, err := u.Update(q.User.Age, 99); !errors.Is(err, gorm.ErrMissingWhereClause) {
+	if _, err := u.Update(q.User.Age, 99); !errors.Is(err, ormy.ErrMissingWhereClause) {
 		t.Fatalf("global Update() error = %v, want ErrMissingWhereClause", err)
 	}
-	if _, err := u.Delete(); !errors.Is(err, gorm.ErrMissingWhereClause) {
+	if _, err := u.Delete(); !errors.Is(err, ormy.ErrMissingWhereClause) {
 		t.Fatalf("global Delete() error = %v, want ErrMissingWhereClause", err)
 	}
 

@@ -5,9 +5,9 @@ import (
 	"reflect"
 	"testing"
 
-	"gorm.io/gorm"
-	"gorm.io/gorm/schema"
-	gormtests "gorm.io/gorm/utils/tests"
+	"github.com/ormy-go/ormy"
+	"github.com/ormy-go/ormy/schema"
+	gormtests "github.com/ormy-go/ormy/utils/tests"
 )
 
 type legacySerializerValue struct{}
@@ -26,7 +26,7 @@ type serializerQueryModel struct {
 }
 
 func TestParseStructDistinguishesSerializerSources(t *testing.T) {
-	db, err := gorm.Open(gormtests.DummyDialector{}, nil)
+	db, err := ormy.Open(gormtests.DummyDialector{}, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

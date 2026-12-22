@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"strings"
 
-	"gorm.io/gorm/clause"
-	"gorm.io/hints"
-	"gorm.io/plugin/dbresolver"
+	"github.com/ormy-go/dbresolver"
+	"github.com/ormy-go/hints"
+	"github.com/ormy-go/ormy/clause"
 )
 
 func checkConds(conds []clause.Expression) error {
@@ -75,7 +75,7 @@ func checkOnConflict(c clause.OnConflict) error {
 	for _, item := range c.DoUpdates {
 		switch item.Value.(type) {
 		case clause.Expr, *clause.Expr:
-			return errors.New("OnConflict clause assignment with gorm.Expr is banned for security reasons for now")
+			return errors.New("OnConflict clause assignment with ormy.Expr is banned for security reasons for now")
 		}
 	}
 	return nil

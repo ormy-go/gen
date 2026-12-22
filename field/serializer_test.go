@@ -7,9 +7,9 @@ import (
 	"sync"
 	"testing"
 
-	"gorm.io/gorm"
-	"gorm.io/gorm/schema"
-	gormtests "gorm.io/gorm/utils/tests"
+	"github.com/ormy-go/ormy"
+	"github.com/ormy-go/ormy/schema"
+	gormtests "github.com/ormy-go/ormy/utils/tests"
 )
 
 type serializedTestModel struct {
@@ -41,9 +41,9 @@ func (s *destinationSerializer) Value(_ context.Context, _ *schema.Field, destin
 	return "serialized", nil
 }
 
-func newSerializedTestDB(t *testing.T) *gorm.DB {
+func newSerializedTestDB(t *testing.T) *ormy.DB {
 	t.Helper()
-	testDB, err := gorm.Open(gormtests.DummyDialector{}, nil)
+	testDB, err := ormy.Open(gormtests.DummyDialector{}, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -51,7 +51,7 @@ func newSerializedTestDB(t *testing.T) *gorm.DB {
 	if err != nil {
 		t.Fatal(err)
 	}
-	testDB.Statement = &gorm.Statement{
+	testDB.Statement = &ormy.Statement{
 		DB:           testDB,
 		Schema:       parsed,
 		ReflectValue: reflect.ValueOf(&serializedTestModel{}),
@@ -123,11 +123,11 @@ func TestSchemaSerializerValueReportsInvalidSchemaState(t *testing.T) {
 	tests := []struct {
 		name   string
 		column string
-		setup  func(*gorm.DB)
+		setup  func(*ormy.DB)
 	}{
-		{name: "missing schema", column: "photos", setup: func(db *gorm.DB) { db.Statement.Schema = nil }},
-		{name: "missing field", column: "missing", setup: func(*gorm.DB) {}},
-		{name: "missing serializer", column: "name", setup: func(*gorm.DB) {}},
+		{name: "missing schema", column: "photos", setup: func(db *ormy.DB) { db.Statement.Schema = nil }},
+		{name: "missing field", column: "missing", setup: func(*ormy.DB) {}},
+		{name: "missing serializer", column: "name", setup: func(*ormy.DB) {}},
 	}
 
 	for _, tt := range tests {

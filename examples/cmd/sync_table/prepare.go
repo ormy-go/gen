@@ -1,7 +1,7 @@
 package main
 
 import (
-	"gorm.io/gorm"
+	"github.com/ormy-go/ormy"
 )
 
 // prepare table for test
@@ -14,6 +14,6 @@ const mytableSQL = "CREATE TABLE IF NOT EXISTS `mytables` (" +
 	"    INDEX `idx_username` (`username`)" +
 	") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;"
 
-func prepare(db *gorm.DB) {
+func prepare(db *ormy.DB) {
 	db.Exec(mytableSQL)
 }

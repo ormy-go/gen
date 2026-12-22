@@ -8,14 +8,14 @@ import (
 	"testing"
 	"time"
 
-	"gorm.io/datatypes"
-	"gorm.io/gorm"
-	"gorm.io/gorm/clause"
-	"gorm.io/gorm/logger"
-	"gorm.io/gorm/utils/tests"
-	"gorm.io/hints"
+	"github.com/ormy-go/datatypes"
+	"github.com/ormy-go/hints"
+	"github.com/ormy-go/ormy"
+	"github.com/ormy-go/ormy/clause"
+	"github.com/ormy-go/ormy/logger"
+	"github.com/ormy-go/ormy/utils/tests"
 
-	"gorm.io/gen/field"
+	"github.com/ormy-go/gen/field"
 )
 
 var (
@@ -25,17 +25,17 @@ var (
 	deleteClauses = []string{"DELETE", "FROM", "WHERE"}
 )
 
-type stmtOpt func(*gorm.Statement) *gorm.Statement
+type stmtOpt func(*ormy.Statement) *ormy.Statement
 
 var (
 	// withFROM add FROM clause
-	withFROM stmtOpt = func(stmt *gorm.Statement) *gorm.Statement {
+	withFROM stmtOpt = func(stmt *ormy.Statement) *ormy.Statement {
 		stmt.AddClause(clause.From{})
 		return stmt
 	}
 
 	// // withSELECT add SELECT clause
-	// withSELECT stmtOpt = func(stmt *gorm.Statement) *gorm.Statement {
+	// withSELECT stmtOpt = func(stmt *ormy.Statement) *ormy.Statement {
 	// 	if _, ok := stmt.Clauses["SELECT"]; !ok {
 	// 		stmt.AddClause(clause.Select{Distinct: stmt.Distinct})
 	// 	}
@@ -56,7 +56,7 @@ func checkBuildExpr(t *testing.T, e SubQuery, opts []stmtOpt, result string, var
 	}
 }
 
-func build(stmt *gorm.Statement, opts ...stmtOpt) *gorm.Statement {
+func build(stmt *ormy.Statement, opts ...stmtOpt) *ormy.Statement {
 	for _, opt := range opts {
 		stmt = opt(stmt)
 	}
@@ -419,7 +419,7 @@ func TestDO_methods(t *testing.T) {
 	}
 
 	// _ = u.Update(u.Age, u.Age.Add(1))
-	// _ = u.Update(u.Age, gorm.Expr("age+1"))
+	// _ = u.Update(u.Age, ormy.Expr("age+1"))
 	// _ = u.UpdateSimple(u.Age.Add(1))
 
 	// _ = u.Find(u.ID.In(1, 2, 3))
@@ -446,13 +446,13 @@ func (l *captureLogger) Trace(ctx context.Context, begin time.Time, fc func() (s
 }
 
 type updateColumnSimpleModel struct {
-	gorm.Model
+	ormy.Model
 	Num int
 }
 
 func TestUpdateColumnSimpleNoUpdatedAt(t *testing.T) {
 	l := &captureLogger{}
-	dry := db.Session(&gorm.Session{DryRun: true, NewDB: true, Logger: l})
+	dry := db.Session(&ormy.Session{DryRun: true, NewDB: true, Logger: l})
 	var d DO
 	d.UseDB(dry)
 	d.UseModel(updateColumnSimpleModel{})
@@ -473,7 +473,7 @@ type postgresDialector struct{ tests.DummyDialector }
 
 func (postgresDialector) Name() string { return "postgres" }
 
-func (postgresDialector) BindVarTo(writer clause.Writer, stmt *gorm.Statement, v interface{}) {
+func (postgresDialector) BindVarTo(writer clause.Writer, stmt *ormy.Statement, v interface{}) {
 	writer.WriteByte('$')
 	writer.WriteString(strconv.Itoa(len(stmt.Vars)))
 }
@@ -533,15 +533,15 @@ type deleteReturningModel struct {
 func (deleteReturningModel) TableName() string { return "records" }
 
 func TestDeleteReturningBackfillDest(t *testing.T) {
-	base, err := gorm.Open(postgresDialector{}, &gorm.Config{})
+	base, err := ormy.Open(postgresDialector{}, &ormy.Config{})
 	if err != nil {
 		t.Fatalf("open db: %v", err)
 	}
 	var dest interface{}
-	base.Callback().Delete().Before("gorm:delete").Register("test:dest", func(db *gorm.DB) {
+	base.Callback().Delete().Before("gorm:delete").Register("test:dest", func(db *ormy.DB) {
 		dest = db.Statement.Dest
 	})
-	dry := base.Session(&gorm.Session{DryRun: true, NewDB: true})
+	dry := base.Session(&ormy.Session{DryRun: true, NewDB: true})
 	var d DO
 	d.UseDB(dry)
 	d.UseModel(deleteReturningModel{})
@@ -557,12 +557,12 @@ func TestDeleteReturningBackfillDest(t *testing.T) {
 }
 
 func TestPostgresSelectVarBind(t *testing.T) {
-	base, err := gorm.Open(postgresDialector{}, &gorm.Config{})
+	base, err := ormy.Open(postgresDialector{}, &ormy.Config{})
 	if err != nil {
 		t.Fatalf("open db: %v", err)
 	}
 	l := &captureLogger{}
-	dry := base.Session(&gorm.Session{DryRun: true, NewDB: true, Logger: l})
+	dry := base.Session(&ormy.Session{DryRun: true, NewDB: true, Logger: l})
 	var d DO
 	d.UseDB(dry)
 	d.UseTable("user")

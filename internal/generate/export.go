@@ -6,19 +6,19 @@ import (
 	"reflect"
 	"strings"
 
-	"gorm.io/gorm"
-	"gorm.io/gorm/schema"
-	"gorm.io/gorm/utils/tests"
+	"github.com/ormy-go/ormy"
+	"github.com/ormy-go/ormy/schema"
+	"github.com/ormy-go/ormy/utils/tests"
 
-	"gorm.io/gen/field"
-	"gorm.io/gen/helper"
-	"gorm.io/gen/internal/diagnostic"
-	"gorm.io/gen/internal/model"
-	"gorm.io/gen/internal/parser"
+	"github.com/ormy-go/gen/field"
+	"github.com/ormy-go/gen/helper"
+	"github.com/ormy-go/gen/internal/diagnostic"
+	"github.com/ormy-go/gen/internal/model"
+	"github.com/ormy-go/gen/internal/parser"
 )
 
 // GetQueryStructMeta generate db model by table name
-func GetQueryStructMeta(db *gorm.DB, conf *model.Config) (*QueryStructMeta, error) {
+func GetQueryStructMeta(db *ormy.DB, conf *model.Config) (*QueryStructMeta, error) {
 	if _, ok := db.Config.Dialector.(tests.DummyDialector); ok {
 		return nil, fmt.Errorf("UseDB() is necessary to generate model struct [%s] from database table [%s]", conf.ModelName, conf.TableName)
 	}
@@ -132,7 +132,7 @@ func GetQueryStructMetaFromObject(obj helper.Object, conf *model.Config) (*Query
 }
 
 // ConvertStructs convert to base structures
-func ConvertStructs(db *gorm.DB, structs ...interface{}) (metas []*QueryStructMeta, err error) {
+func ConvertStructs(db *ormy.DB, structs ...interface{}) (metas []*QueryStructMeta, err error) {
 	for _, st := range structs {
 		if isNil(st) {
 			continue

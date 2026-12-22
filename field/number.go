@@ -3,8 +3,8 @@ package field
 import (
 	"database/sql/driver"
 
+	"github.com/ormy-go/ormy/clause"
 	"golang.org/x/exp/constraints"
-	"gorm.io/gorm/clause"
 )
 
 // Int type field

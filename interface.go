@@ -3,11 +3,11 @@ package gen
 import (
 	"database/sql"
 
-	"gorm.io/gorm"
-	"gorm.io/gorm/clause"
-	"gorm.io/gorm/schema"
+	"github.com/ormy-go/ormy"
+	"github.com/ormy-go/ormy/clause"
+	"github.com/ormy-go/ormy/schema"
 
-	"gorm.io/gen/field"
+	"github.com/ormy-go/gen/field"
 )
 
 type (
@@ -28,7 +28,7 @@ var (
 
 // SubQuery sub query interface
 type SubQuery interface {
-	underlyingDB() *gorm.DB
+	underlyingDB() *ormy.DB
 	underlyingDO() *DO
 
 	Condition

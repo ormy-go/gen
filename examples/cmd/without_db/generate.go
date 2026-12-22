@@ -1,8 +1,8 @@
 package main
 
 import (
-	"gorm.io/gen"
-	"gorm.io/gen/examples/dal/model"
+	"github.com/ormy-go/gen"
+	"github.com/ormy-go/gen/examples/dal/model"
 )
 
 func main() {

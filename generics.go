@@ -4,11 +4,11 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
-	"gorm.io/gen/field"
-	"gorm.io/gorm"
-	"gorm.io/gorm/clause"
-	"gorm.io/gorm/schema"
-	"gorm.io/plugin/dbresolver"
+	"github.com/ormy-go/dbresolver"
+	"github.com/ormy-go/gen/field"
+	"github.com/ormy-go/ormy"
+	"github.com/ormy-go/ormy/clause"
+	"github.com/ormy-go/ormy/schema"
 )
 
 // IGenericsDo generic query interface
@@ -17,11 +17,11 @@ type IGenericsDo[T any, E any] interface {
 	Debug() T
 	WithContext(ctx context.Context) T
 	WithResult(fc func(tx Dao)) ResultInfo
-	ReplaceDB(db *gorm.DB)
+	ReplaceDB(db *ormy.DB)
 	ReadDB() T
 	WriteDB() T
 	As(alias string) Dao
-	Session(config *gorm.Session) T
+	Session(config *ormy.Session) T
 	Columns(cols ...field.Expr) Columns
 	Clauses(conds ...clause.Expression) T
 	Not(conds ...Condition) T
@@ -71,7 +71,7 @@ type IGenericsDo[T any, E any] interface {
 	Row() *sql.Row
 	Scan(result interface{}) (err error)
 	Returning(value interface{}, columns ...string) T
-	UnderlyingDB() *gorm.DB
+	UnderlyingDB() *ormy.DB
 	schema.Tabler
 	ToSQL(queryFn func(T)) string
 }
@@ -113,7 +113,7 @@ func (b GenericsDo[T, E]) WriteDB() T {
 }
 
 // Session ...
-func (b GenericsDo[T, E]) Session(config *gorm.Session) T {
+func (b GenericsDo[T, E]) Session(config *ormy.Session) T {
 	return b.withDO(b.DO.Session(config))
 }
 
@@ -396,7 +396,7 @@ func (b GenericsDo[T, E]) Delete(models ...E) (result ResultInfo, err error) {
 
 // ToSQL ...
 func (b GenericsDo[T, E]) ToSQL(queryFn func(T)) string {
-	b.db = b.db.Session(&gorm.Session{DryRun: true, SkipDefaultTransaction: true, NewDB: true}).Table(b.TableName())
+	b.db = b.db.Session(&ormy.Session{DryRun: true, SkipDefaultTransaction: true, NewDB: true}).Table(b.TableName())
 	queryFn(b.withDO(&b.DO))
 	db := b.db
 	stmt := db.Statement

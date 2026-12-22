@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"strings"
 
-	"gorm.io/gorm"
-	"gorm.io/gorm/clause"
-	"gorm.io/gorm/schema"
+	"github.com/ormy-go/ormy"
+	"github.com/ormy-go/ormy/clause"
+	"github.com/ormy-go/ormy/schema"
 )
 
 // RelationshipType table relationship
@@ -23,11 +23,11 @@ const (
 	Many2Many RelationshipType = RelationshipType(schema.Many2Many) // Many2ManyRel many to many relationship
 )
 
-type relationScope func(*gorm.DB) *gorm.DB
+type relationScope func(*ormy.DB) *ormy.DB
 
 var (
 	// RelationFieldUnscoped relation fild unscoped
-	RelationFieldUnscoped relationScope = func(tx *gorm.DB) *gorm.DB {
+	RelationFieldUnscoped relationScope = func(tx *ormy.DB) *ormy.DB {
 		return tx.Unscoped()
 	}
 )

@@ -23,7 +23,7 @@ formatters:
     goimports:
       local-prefixes:
         - gorm.io
-        - gorm.io/gen
+        - github.com/ormy-go/gen
   exclusions:
     generated: lax
     paths:

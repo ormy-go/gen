@@ -3,9 +3,9 @@ package gen
 import (
 	"fmt"
 
-	"gorm.io/datatypes"
-	"gorm.io/gen/field"
-	"gorm.io/gorm/clause"
+	"github.com/ormy-go/datatypes"
+	"github.com/ormy-go/gen/field"
+	"github.com/ormy-go/ormy/clause"
 )
 
 // Cond convert expression array to condition array

@@ -4,7 +4,7 @@ import (
 	"flag"
 	"path/filepath"
 
-	"gorm.io/gen/tests/internal/runtimefixture"
+	"github.com/ormy-go/gen/tests/internal/runtimefixture"
 )
 
 func main() {

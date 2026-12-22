@@ -7,15 +7,15 @@ explicitly marked as *inference*.
 
 ## 1. Positioning
 
-Gen is GORM's type-safe data-access layer generator. It ships as **one Go module, `gorm.io/gen`,
+Gen is GORM's type-safe data-access layer generator. It ships as **one Go module, `github.com/ormy-go/gen`,
 with two faces**: (a) a **compile-time code generator** that reflects over a live database schema
 (or over hand-written Go structs) and emits model structs plus per-table "DAO" query objects, and
 (b) a **runtime query-builder** (`gen.DO` and the `field` expression package) that the generated
 code delegates to at application run time. In the GORM ecosystem it sits directly on top of
-`gorm.io/gorm` — the generator uses `gorm.DB`'s `Migrator()` for schema reflection, and the
-generated DAOs wrap a `*gorm.DB` for execution — so Gen never replaces GORM; it adds a typed,
-refactor-safe API over it. Sister packages such as `gorm.io/datatypes` (JSON columns) and
-`gorm.io/hints` integrate through Gen's condition and clause mechanisms (see `condition.go`,
+`github.com/ormy-go/ormy` — the generator uses `ormy.DB`'s `Migrator()` for schema reflection, and the
+generated DAOs wrap a `*ormy.DB` for execution — so Gen never replaces GORM; it adds a typed,
+refactor-safe API over it. Sister packages such as `github.com/ormy-go/datatypes` (JSON columns) and
+`github.com/ormy-go/hints` integrate through Gen's condition and clause mechanisms (see `condition.go`,
 `sec_check.go`).
 
 ## 2. High-level pipeline
@@ -26,7 +26,7 @@ tables/models and optional custom interfaces, then calls `Execute()`:
 1. `gen.NewGenerator(gen.Config{...})` — `NewGenerator` (generator.go) normalizes the config via
    `Config.Revise()` (config.go): resolves `OutPath`/`OutFile`, defaults `ModelPkgPath` to
    `model.DefaultModelPkg`, and opens a dummy dialector if no DB was supplied.
-2. `g.UseDB(db)` attaches the live `*gorm.DB`.
+2. `g.UseDB(db)` attaches the live `*ormy.DB`.
 3. Model acquisition, one of:
    - `GenerateModel` / `GenerateModelAs` / `GenerateAllTable` — reflect over real DB tables;
    - `GenerateModelFrom(helper.Object)` — build a model from a code-defined object;
@@ -39,7 +39,7 @@ tables/models and optional custom interfaces, then calls `Execute()`:
    Output is gofmt'ed/`goimports`-fixed by `imports.Process` in `Generator.format`.
 5. At run time, the user's application calls `query.Use(db)` (generated) and composes type-safe
    chains (`u.WithContext(ctx).Where(u.Age.Gt(18))`) that bottom out in `gen.DO` methods, which
-   drive the wrapped `*gorm.DB`.
+   drive the wrapped `*ormy.DB`.
 
 ```mermaid
 flowchart TD
@@ -62,12 +62,12 @@ flowchart TD
     L --> M
     M --> N["*.gen.go on disk<br/>(optional .genmanifest.json)"]
     N --> O["run time: query.Use(db) →<br/>generated DAO embeds gen.DO"]
-    O --> P["gen.DO → *gorm.DB → SQL"]
+    O --> P["gen.DO → *ormy.DB → SQL"]
 ```
 
 ## 3. Module map
 
-The repository root is the importable library (`gorm.io/gen`). `examples/`, `tests/`, and
+The repository root is the importable library (`github.com/ormy-go/gen`). `examples/`, `tests/`, and
 `tools/gentool/` are **separate Go modules** with their own `go.mod`.
 
 | Path | Responsibility | Key files |
@@ -109,12 +109,12 @@ Templates are `text/template` constants selected by `GenerateMode` bits (config.
 
 ### 4b. The runtime query builder
 
-`do.go` defines `DO`, an immutable-by-clone chainable builder around `*gorm.DB`:
+`do.go` defines `DO`, an immutable-by-clone chainable builder around `*ormy.DB`:
 
 ```go
 type DO struct {
     *DOConfig
-    db        *gorm.DB
+    db        *ormy.DB
     alias     string
     modelType reflect.Type
     tableName string
@@ -124,7 +124,7 @@ type DO struct {
 
 Every chainable method (`Where`, `Select`, `Order`, `Join`, `Attrs`, …) derives a new statement
 via `d.getInstance(d.db.Clauses(...))`; finishers (`Create`, `Find`, `Update`, `Delete`, `Rows`,
-`Scan`, …) execute through the wrapped `*gorm.DB` and return `ResultInfo{RowsAffected, Error}`.
+`Scan`, …) execute through the wrapped `*ormy.DB` and return `ResultInfo{RowsAffected, Error}`.
 
 Generated code ties into this by **embedding** `gen.DO`:
 
@@ -160,7 +160,7 @@ through `IWithDO`/`WithDOFunc[T]`.
    g := gen.NewGenerator(gen.Config{
        OutPath: "./query", Mode: gen.WithDefaultQuery | gen.WithQueryInterface,
    })
-   g.UseDB(gormDB) // mysql via gorm.io/driver/mysql
+   g.UseDB(gormDB) // mysql via github.com/ormy-go/mysql
    ```
 2. `GenerateAllTable()` (generator.go) calls `g.db.Migrator().GetTables()` and loops over
    `GenerateModel(tableName)`.
@@ -310,7 +310,7 @@ intentional**; bug fixes should carry a regression test. Nested modules (`tests/
   single-binary distribution, at the cost of painful template editing (no IDE highlighting) and
   no user override except `UnitTestTemplate`. *Inference*: the comment in `model.go` ("cannot
   load template file after packed") records exactly this motivation.
-- **Generation and runtime in one package**: users import `gorm.io/gen` once for both; the
+- **Generation and runtime in one package**: users import `github.com/ormy-go/gen` once for both; the
   generator binary and the app both compile `do.go` etc. Trade-off: the runtime carries
   `golang.org/x/tools`-adjacent weight only in the generator path — note `generator.go` imports
   `golang.org/x/tools/go/packages` (used by `fillModelPkgPath`) and `imports`, which land in the

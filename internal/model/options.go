@@ -1,13 +1,13 @@
 package model
 
 import (
-	"gorm.io/gorm"
+	"github.com/ormy-go/ormy"
 )
 
 // SchemaNameOpt schema name option
-type SchemaNameOpt func(*gorm.DB) string
+type SchemaNameOpt func(*ormy.DB) string
 
-var defaultSchemaNameOpt = SchemaNameOpt(func(db *gorm.DB) string { return db.Migrator().CurrentDatabase() })
+var defaultSchemaNameOpt = SchemaNameOpt(func(db *ormy.DB) string { return db.Migrator().CurrentDatabase() })
 
 // Option field option
 type Option interface{ OptionType() string }

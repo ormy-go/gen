@@ -4,11 +4,11 @@ import (
 	"reflect"
 	"strings"
 
-	"gorm.io/gorm"
-	"gorm.io/gorm/utils/tests"
+	"github.com/ormy-go/ormy"
+	"github.com/ormy-go/ormy/utils/tests"
 )
 
-var testDB, _ = gorm.Open(tests.DummyDialector{}, nil)
+var testDB, _ = ormy.Open(tests.DummyDialector{}, nil)
 
 // IValues exposes the assignment value represented by a field expression.
 type IValues interface {
@@ -19,7 +19,7 @@ type IValues interface {
 type attrs struct {
 	expr
 	value        interface{}
-	db           *gorm.DB
+	db           *ormy.DB
 	selectFields []IColumnName
 	omitFields   []IColumnName
 }

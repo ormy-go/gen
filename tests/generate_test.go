@@ -5,11 +5,11 @@ import (
 	"strings"
 	"testing"
 
-	"gorm.io/gen"
-	"gorm.io/gen/field"
+	"github.com/ormy-go/gen"
+	"github.com/ormy-go/gen/field"
 
-	"gorm.io/gen/tests/diy_method"
-	"gorm.io/gen/tests/internal/golden"
+	"github.com/ormy-go/gen/tests/diy_method"
+	"github.com/ormy-go/gen/tests/internal/golden"
 )
 
 const (

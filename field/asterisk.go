@@ -1,8 +1,8 @@
 package field
 
 import (
-	"gorm.io/gorm"
-	"gorm.io/gorm/clause"
+	"github.com/ormy-go/ormy"
+	"github.com/ormy-go/ormy/clause"
 )
 
 // Asterisk a type of xxx.*
@@ -44,7 +44,7 @@ func (a Asterisk) Distinct() Asterisk {
 
 type asteriskExpr struct{ expr }
 
-func (e asteriskExpr) BuildWithArgs(*gorm.Statement) (query sql, args []interface{}) {
+func (e asteriskExpr) BuildWithArgs(*ormy.Statement) (query sql, args []interface{}) {
 	// if e.expr has no expression it must be directly calling for "*" or "xxx.*"
 	if e.e != nil {
 		return "?", []interface{}{e.e}

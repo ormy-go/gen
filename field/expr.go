@@ -6,8 +6,8 @@ import (
 	"strings"
 	"time"
 
-	"gorm.io/gorm"
-	"gorm.io/gorm/clause"
+	"github.com/ormy-go/ormy"
+	"github.com/ormy-go/ormy/clause"
 )
 
 var _ Expr = new(Field)
@@ -26,8 +26,8 @@ type Expr interface {
 
 	As(alias string) Expr
 	IColumnName
-	BuildColumn(*gorm.Statement, ...BuildOpt) sql
-	BuildWithArgs(*gorm.Statement) (query sql, args []interface{})
+	BuildColumn(*ormy.Statement, ...BuildOpt) sql
+	BuildWithArgs(*ormy.Statement) (query sql, args []interface{})
 	RawExpr() expression
 
 	// col operate expression
@@ -102,7 +102,7 @@ const (
 	WithoutQuote
 )
 
-func (e expr) BuildColumn(stmt *gorm.Statement, opts ...BuildOpt) sql {
+func (e expr) BuildColumn(stmt *ormy.Statement, opts ...BuildOpt) sql {
 	col := clause.Column{Name: e.col.Name}
 	for _, opt := range append(e.buildOpts, opts...) {
 		switch opt {
@@ -126,7 +126,7 @@ func (e expr) BuildColumn(stmt *gorm.Statement, opts ...BuildOpt) sql {
 
 func (e expr) Build(builder clause.Builder) {
 	if e.e == nil {
-		if stmt, ok := builder.(*gorm.Statement); ok {
+		if stmt, ok := builder.(*ormy.Statement); ok {
 			builder.WriteString(string(e.BuildColumn(stmt, WithAll)))
 			return
 		}
@@ -135,12 +135,12 @@ func (e expr) Build(builder clause.Builder) {
 	e.e.Build(builder)
 }
 
-func (e expr) BuildWithArgs(stmt *gorm.Statement) (sql, []interface{}) {
+func (e expr) BuildWithArgs(stmt *ormy.Statement) (sql, []interface{}) {
 	if e.e == nil {
 		return sql(e.BuildColumn(stmt, WithAll)), nil
 	}
 	offset := len(stmt.Vars)
-	newStmt := &gorm.Statement{DB: stmt.DB, Table: stmt.Table, Schema: stmt.Schema, Vars: make([]interface{}, offset)}
+	newStmt := &ormy.Statement{DB: stmt.DB, Table: stmt.Table, Schema: stmt.Schema, Vars: make([]interface{}, offset)}
 	e.e.Build(newStmt)
 	return sql(newStmt.SQL.String()), newStmt.Vars[offset:]
 }

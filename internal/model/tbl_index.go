@@ -1,16 +1,16 @@
 package model
 
-import "gorm.io/gorm"
+import "github.com/ormy-go/ormy"
 
 // Index table index info
 type Index struct {
-	gorm.Index
+	ormy.Index
 	// Priority is the 1-based position of the column within the index.
 	Priority int32 `gorm:"column:SEQ_IN_INDEX"`
 }
 
 // GroupByColumn group columns
-func GroupByColumn(indexList []gorm.Index) map[string][]*Index {
+func GroupByColumn(indexList []ormy.Index) map[string][]*Index {
 	columnIndexMap := make(map[string][]*Index, len(indexList))
 	if len(indexList) == 0 {
 		return columnIndexMap

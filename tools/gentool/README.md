@@ -5,7 +5,7 @@ Install GEN as a binary tool
 ## install
 
 ```shell
- go install gorm.io/gen/tools/gentool@latest
+ go install github.com/ormy-go/gen/tools/gentool@latest
 ```
 
 ## usage
@@ -17,7 +17,7 @@ Usage of gentool:
   -c string
         is path for gen.yml
   -db string
-        input mysql|postgres|sqlite|sqlserver|clickhouse. consult[https://gorm.io/docs/connecting_to_the_database.html] (default "mysql")
+        input mysql|postgres|sqlite|sqlserver. consult[https://gorm.io/docs/connecting_to_the_database.html] (default "mysql")
   -dsn string
         consult[https://gorm.io/docs/connecting_to_the_database.html]
   -fieldCoverable

@@ -5,13 +5,13 @@ import (
 	"testing"
 	"time"
 
-	"gorm.io/gorm"
-	"gorm.io/gorm/callbacks"
-	"gorm.io/gorm/clause"
-	"gorm.io/gorm/schema"
-	"gorm.io/gorm/utils/tests"
+	"github.com/ormy-go/ormy"
+	"github.com/ormy-go/ormy/callbacks"
+	"github.com/ormy-go/ormy/clause"
+	"github.com/ormy-go/ormy/schema"
+	"github.com/ormy-go/ormy/utils/tests"
 
-	"gorm.io/gen/field"
+	"github.com/ormy-go/gen/field"
 )
 
 func TestFieldNew(t *testing.T) {
@@ -50,7 +50,7 @@ func (mysqlDialectors) Name() string {
 	return "mysql"
 }
 
-var db, _ = gorm.Open(mysqlDialectors{}, nil)
+var db, _ = ormy.Open(mysqlDialectors{}, nil)
 
 func init() {
 	db = db.Debug()
@@ -280,7 +280,7 @@ var u = func() *user {
 		Famous:     field.NewBool("", "famous"),
 		RegisterAt: field.NewTime("", "register_at"),
 	}
-	u.UseDB(db.Session(&gorm.Session{Context: context.Background(), DryRun: true}))
+	u.UseDB(db.Session(&ormy.Session{Context: context.Background(), DryRun: true}))
 	u.UseModel(User{})
 	return &u
 }()
@@ -303,7 +303,7 @@ var student = func() *Student {
 		Age:        field.NewInt("student", "age"),
 		Instructor: field.NewInt64("student", "instructor"),
 	}
-	s.UseDB(db.Session(&gorm.Session{Context: context.Background(), DryRun: true}))
+	s.UseDB(db.Session(&ormy.Session{Context: context.Background(), DryRun: true}))
 	s.UseModel(StudentRaw{})
 	return &s
 }()
@@ -322,7 +322,7 @@ var teacher = func() Teacher {
 		ID:   field.NewInt64("teacher", "id"),
 		Name: field.NewString("teacher", "name"),
 	}
-	t.UseDB(db.Session(&gorm.Session{Context: context.Background(), DryRun: true}))
+	t.UseDB(db.Session(&ormy.Session{Context: context.Background(), DryRun: true}))
 	t.UseModel(TeacherRaw{})
 	return t
 }()

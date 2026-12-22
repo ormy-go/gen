@@ -1,7 +1,7 @@
 package field
 
 import (
-	"gorm.io/gorm/clause"
+	"github.com/ormy-go/ormy/clause"
 )
 
 // newGenerics create new generic field type

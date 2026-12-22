@@ -4,9 +4,9 @@ import (
 	"errors"
 	"testing"
 
-	"gorm.io/gorm/clause"
-	"gorm.io/hints"
-	"gorm.io/plugin/dbresolver"
+	"github.com/ormy-go/dbresolver"
+	"github.com/ormy-go/hints"
+	"github.com/ormy-go/ormy/clause"
 )
 
 type policyClause string

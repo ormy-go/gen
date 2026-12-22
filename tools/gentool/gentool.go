@@ -10,13 +10,12 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"gorm.io/driver/clickhouse"
-	"gorm.io/driver/mysql"
-	"gorm.io/driver/postgres"
-	"gorm.io/driver/sqlite"
-	"gorm.io/driver/sqlserver"
-	"gorm.io/gen"
-	"gorm.io/gorm"
+	"github.com/ormy-go/gen"
+	"github.com/ormy-go/mysql"
+	"github.com/ormy-go/ormy"
+	"github.com/ormy-go/postgres"
+	"github.com/ormy-go/sqlite"
+	"github.com/ormy-go/sqlserver"
 )
 
 // DBType database type
@@ -24,11 +23,10 @@ type DBType string
 
 const (
 	// dbMySQL Gorm Drivers mysql || postgres || sqlite || sqlserver
-	dbMySQL      DBType = "mysql"
-	dbPostgres   DBType = "postgres"
-	dbSQLite     DBType = "sqlite"
-	dbSQLServer  DBType = "sqlserver"
-	dbClickHouse DBType = "clickhouse"
+	dbMySQL     DBType = "mysql"
+	dbPostgres  DBType = "postgres"
+	dbSQLite    DBType = "sqlite"
+	dbSQLServer DBType = "sqlserver"
 )
 const (
 	defaultQueryPath = "./dao/query"
@@ -90,7 +88,7 @@ type YamlConfig struct {
 	Database *CmdParams `yaml:"database"` //
 }
 
-func dialectorFor(t DBType, dsn string) (gorm.Dialector, error) {
+func dialectorFor(t DBType, dsn string) (ormy.Dialector, error) {
 	if dsn == "" {
 		return nil, fmt.Errorf("dsn cannot be empty")
 	}
@@ -104,24 +102,22 @@ func dialectorFor(t DBType, dsn string) (gorm.Dialector, error) {
 		return sqlite.Open(dsn), nil
 	case dbSQLServer:
 		return sqlserver.Open(dsn), nil
-	case dbClickHouse:
-		return clickhouse.Open(dsn), nil
 	default:
-		return nil, fmt.Errorf("unknown db %q (supported: mysql, postgres, sqlite, sqlserver, clickhouse)", t)
+		return nil, fmt.Errorf("unknown db %q (supported: mysql, postgres, sqlite, sqlserver)", t)
 	}
 }
 
 // connectDB chooses a driver and opens a GORM connection.
-func connectDB(t DBType, dsn string) (*gorm.DB, error) {
+func connectDB(t DBType, dsn string) (*ormy.DB, error) {
 	dialector, err := dialectorFor(t, dsn)
 	if err != nil {
 		return nil, err
 	}
-	return gorm.Open(dialector)
+	return ormy.Open(dialector)
 }
 
 // genModels is gorm/gen generated models
-func genModels(g *gen.Generator, db *gorm.DB, tables []string) (models []interface{}, err error) {
+func genModels(g *gen.Generator, db *ormy.DB, tables []string) (models []interface{}, err error) {
 	if len(tables) == 0 {
 		// Execute tasks for all tables in the database
 		tables, err = db.Migrator().GetTables()
@@ -162,7 +158,7 @@ func parseArgs(fs *flag.FlagSet, args []string) (*CmdParams, error) {
 	params := &CmdParams{}
 	fs.StringVar(&configPath, "c", "", "path to gen.yml")
 	fs.StringVar(&params.DSN, "dsn", "", "consult https://gorm.io/docs/connecting_to_the_database.html")
-	fs.StringVar(&params.DB, "db", string(dbMySQL), "input mysql|postgres|sqlite|sqlserver|clickhouse")
+	fs.StringVar(&params.DB, "db", string(dbMySQL), "input mysql|postgres|sqlite|sqlserver")
 	fs.StringVar(&tableList, "tables", "", "comma-separated tables, or empty for all")
 	fs.BoolVar(&params.OnlyModel, "onlyModel", false, "only generate models (without query file)")
 	fs.StringVar(&params.OutPath, "outPath", defaultQueryPath, "specify a directory for output")

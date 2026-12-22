@@ -3,7 +3,7 @@ package helper
 import (
 	"testing"
 
-	"gorm.io/gen/field"
+	"github.com/ormy-go/gen/field"
 )
 
 type testObject struct {

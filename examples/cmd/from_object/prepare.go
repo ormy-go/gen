@@ -3,8 +3,8 @@ package main
 import (
 	"strings"
 
-	"gorm.io/gen/field"
-	"gorm.io/gen/helper"
+	"github.com/ormy-go/gen/field"
+	"github.com/ormy-go/gen/helper"
 )
 
 var _ helper.Object = new(Demo)

@@ -4,9 +4,9 @@ import (
 	"reflect"
 	"testing"
 
-	"gorm.io/gen/field"
-	"gorm.io/gorm"
-	"gorm.io/gorm/migrator"
+	"github.com/ormy-go/gen/field"
+	"github.com/ormy-go/ormy"
+	"github.com/ormy-go/ormy/migrator"
 )
 
 func TestConfigPreprocessAndNames(t *testing.T) {
@@ -58,9 +58,9 @@ func TestConfigDefaultsAndSchemaName(t *testing.T) {
 	}
 
 	cfg.SchemaNameOpts = []SchemaNameOpt{
-		func(*gorm.DB) string { return "" },
-		func(*gorm.DB) string { return "tenant" },
-		func(*gorm.DB) string { return "ignored" },
+		func(*ormy.DB) string { return "" },
+		func(*ormy.DB) string { return "tenant" },
+		func(*ormy.DB) string { return "ignored" },
 	}
 	if got := cfg.GetSchemaName(nil); got != "tenant" {
 		t.Fatalf("GetSchemaName() = %q, want tenant", got)
@@ -69,7 +69,7 @@ func TestConfigDefaultsAndSchemaName(t *testing.T) {
 
 func TestGroupByColumn(t *testing.T) {
 	index := migrator.Index{NameValue: "idx_tenant_user", ColumnList: []string{"tenant_id", "user_id"}}
-	got := GroupByColumn([]gorm.Index{nil, index})
+	got := GroupByColumn([]ormy.Index{nil, index})
 	if len(got) != 2 {
 		t.Fatalf("GroupByColumn() columns = %d, want 2", len(got))
 	}

@@ -6,12 +6,12 @@ import (
 	"reflect"
 	"strings"
 
-	"gorm.io/gorm"
-	"gorm.io/gorm/schema"
+	"github.com/ormy-go/ormy"
+	"github.com/ormy-go/ormy/schema"
 
-	"gorm.io/gen/field"
-	"gorm.io/gen/internal/model"
-	"gorm.io/gen/internal/parser"
+	"github.com/ormy-go/gen/field"
+	"github.com/ormy-go/gen/internal/model"
+	"github.com/ormy-go/gen/internal/parser"
 )
 
 // FieldParser lets a model override the generated field type for schema fields.
@@ -26,7 +26,7 @@ func (dummyFieldParser) GetFieldGenType(*schema.Field) string { return "" }
 
 // QueryStructMeta struct info in generated code
 type QueryStructMeta struct {
-	db *gorm.DB
+	db *ormy.DB
 
 	Generated             bool             // whether to generate db model
 	FileName              string           // generated file name
@@ -51,7 +51,7 @@ type QueryStructMeta struct {
 
 // parseStruct get all elements of struct with gorm's Parse, ignore unexported elements
 func (b *QueryStructMeta) parseStruct(st interface{}) error {
-	stmt := gorm.Statement{DB: b.db}
+	stmt := ormy.Statement{DB: b.db}
 
 	err := stmt.Parse(st)
 	if err != nil {

@@ -6,9 +6,9 @@ import (
 	"strings"
 	"time"
 
+	"github.com/ormy-go/ormy"
+	"github.com/ormy-go/ormy/clause"
 	"golang.org/x/exp/constraints"
-	"gorm.io/gorm"
-	"gorm.io/gorm/clause"
 )
 
 var (
@@ -206,7 +206,7 @@ func toExpression(conds ...Expr) []clause.Expression {
 // ContainsSubQuery return contains subquery
 // when len(columns) == 1, equal to columns[0] IN (subquery)
 // when len(columns) > 1, equal to (columns[0], columns[1], ...) IN (subquery)
-func ContainsSubQuery(columns []Expr, subQuery *gorm.DB) Expr {
+func ContainsSubQuery(columns []Expr, subQuery *ormy.DB) Expr {
 	switch len(columns) {
 	case 0:
 		return expr{e: clause.Expr{}}
@@ -229,7 +229,7 @@ func ContainsSubQuery(columns []Expr, subQuery *gorm.DB) Expr {
 }
 
 // AssignSubQuery assign with subquery
-func AssignSubQuery(columns []Expr, subQuery *gorm.DB) AssignExpr {
+func AssignSubQuery(columns []Expr, subQuery *ormy.DB) AssignExpr {
 	cols := make([]string, len(columns))
 	for i, c := range columns {
 		cols[i] = string(c.BuildColumn(subQuery.Statement))
@@ -242,7 +242,7 @@ func AssignSubQuery(columns []Expr, subQuery *gorm.DB) AssignExpr {
 
 	return expr{e: clause.Set{{
 		Column: clause.Column{Name: name, Raw: true},
-		Value:  gorm.Expr("(?)", subQuery),
+		Value:  ormy.Expr("(?)", subQuery),
 	}}}
 }
 
@@ -267,7 +267,7 @@ const (
 )
 
 // CompareSubQuery compare with sub query
-func CompareSubQuery(op CompareOperator, column Expr, subQuery *gorm.DB) Expr {
+func CompareSubQuery(op CompareOperator, column Expr, subQuery *ormy.DB) Expr {
 	if op == ExistsOp {
 		return expr{e: clause.Expr{
 			SQL:  fmt.Sprint(op, "(?)"),

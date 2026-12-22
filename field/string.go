@@ -3,7 +3,7 @@ package field
 import (
 	"fmt"
 
-	"gorm.io/gorm/clause"
+	"github.com/ormy-go/ormy/clause"
 )
 
 // String string type field

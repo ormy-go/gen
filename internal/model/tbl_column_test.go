@@ -6,9 +6,9 @@ import (
 	"strings"
 	"testing"
 
-	"gorm.io/gen/field"
-	"gorm.io/gorm"
-	"gorm.io/gorm/migrator"
+	"github.com/ormy-go/gen/field"
+	"github.com/ormy-go/ormy"
+	"github.com/ormy-go/ormy/migrator"
 )
 
 type testColumnType struct {
@@ -41,7 +41,7 @@ func (t testColumnType) ScanType() reflect.Type            { return t.scanType }
 func (t testColumnType) Length() (int64, bool)             { return 0, false }
 func (t testColumnType) DecimalSize() (int64, int64, bool) { return 0, 0, false }
 
-var _ gorm.ColumnType = testColumnType{}
+var _ ormy.ColumnType = testColumnType{}
 
 func TestBuildGormTagIndexOrderDeterministic(t *testing.T) {
 	col := Column{
@@ -91,8 +91,8 @@ func TestColumnGetDataType(t *testing.T) {
 			name: "custom mapping",
 			column: Column{
 				ColumnType: testColumnType{databaseType: "uuid"},
-				dataTypeMap: map[string]func(gorm.ColumnType) string{
-					"uuid": func(gorm.ColumnType) string { return "custom.UUID" },
+				dataTypeMap: map[string]func(ormy.ColumnType) string{
+					"uuid": func(ormy.ColumnType) string { return "custom.UUID" },
 				},
 			},
 			want: "custom.UUID",
@@ -156,7 +156,7 @@ func TestColumnToFieldTypeRules(t *testing.T) {
 		{
 			name:       "soft delete",
 			columnType: testColumnType{name: "deleted_at", databaseType: "datetime"},
-			wantType:   "gorm.DeletedAt",
+			wantType:   "ormy.DeletedAt",
 		},
 	}
 

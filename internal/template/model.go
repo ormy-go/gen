@@ -8,9 +8,9 @@ import (
 	"encoding/json"
 	"time"
 
-	"gorm.io/datatypes"
-	"gorm.io/gorm"
-	"gorm.io/gorm/schema"
+	"github.com/ormy-go/datatypes"
+	"github.com/ormy-go/ormy"
+	"github.com/ormy-go/ormy/schema"
 	{{range .ImportPkgPaths}}{{.}} ` + "\n" + `{{end}}
 )
 

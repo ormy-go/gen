@@ -3,7 +3,7 @@ package field
 import (
 	"strings"
 
-	"gorm.io/gorm/clause"
+	"github.com/ormy-go/ormy/clause"
 )
 
 // Func sql functions

@@ -4,7 +4,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"gorm.io/gorm"
+	"github.com/ormy-go/ormy"
 )
 
 // Config model configuration
@@ -34,7 +34,7 @@ type NameStrategy struct {
 
 // FieldConfig field configuration
 type FieldConfig struct {
-	DataTypeMap map[string]func(columnType gorm.ColumnType) (dataType string) // overrides database-to-Go type mappings
+	DataTypeMap map[string]func(columnType ormy.ColumnType) (dataType string) // overrides database-to-Go type mappings
 
 	FieldNullable       bool // generate pointer when field is nullable
 	FieldCoverable      bool // generate pointer when field has default value
@@ -121,7 +121,7 @@ func (cfg *Config) GetCustomTemplates() (templates []string) {
 }
 
 // GetSchemaName get schema name
-func (cfg *Config) GetSchemaName(db *gorm.DB) string {
+func (cfg *Config) GetSchemaName(db *ormy.DB) string {
 	if cfg == nil {
 		return ""
 	}

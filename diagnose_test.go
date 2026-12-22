@@ -6,7 +6,7 @@ import (
 	"errors"
 	"testing"
 
-	"gorm.io/gen/internal/diagnostic"
+	"github.com/ormy-go/gen/internal/diagnostic"
 )
 
 func TestWriteDiagnosticJSON(t *testing.T) {

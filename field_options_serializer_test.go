@@ -3,8 +3,8 @@ package gen
 import (
 	"testing"
 
-	"gorm.io/gen/field"
-	"gorm.io/gen/internal/model"
+	"github.com/ormy-go/gen/field"
+	"github.com/ormy-go/gen/internal/model"
 )
 
 func TestSerializerFieldGenTypeFromPublicOptions(t *testing.T) {

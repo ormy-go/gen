@@ -11,8 +11,8 @@ import (
 	"strings"
 	"testing"
 
-	"gorm.io/driver/sqlite"
-	"gorm.io/gorm"
+	"github.com/ormy-go/ormy"
+	"github.com/ormy-go/sqlite"
 )
 
 func TestCmdParamsReviseDefaultsAndTables(t *testing.T) {
@@ -104,7 +104,6 @@ func TestDialectorFor(t *testing.T) {
 		{dbPostgres, "host=localhost user=test dbname=test", "postgres"},
 		{dbSQLite, "fixture.db", "sqlite"},
 		{dbSQLServer, "sqlserver://user:pass@localhost:1433?database=test", "sqlserver"},
-		{dbClickHouse, "clickhouse://localhost:9000/test", "clickhouse"},
 	}
 	for _, tt := range tests {
 		t.Run(string(tt.dbType), func(t *testing.T) {
@@ -128,7 +127,7 @@ func TestDialectorFor(t *testing.T) {
 func TestRunGeneratesParsableSQLiteFixture(t *testing.T) {
 	tmp := t.TempDir()
 	dbPath := filepath.Join(tmp, "schema.db")
-	db, err := gorm.Open(sqlite.Open(dbPath), &gorm.Config{})
+	db, err := ormy.Open(sqlite.Open(dbPath), &ormy.Config{})
 	if err != nil {
 		t.Fatalf("open SQLite fixture: %v", err)
 	}

@@ -1,12 +1,12 @@
 package model
 
-import "gorm.io/gorm"
+import "github.com/ormy-go/ormy"
 
 // some struct implement manually
 
 // Customer a struct mapping to table customers
 type Customer struct {
-	gorm.Model
+	ormy.Model
 
 	Name    string  `gorm:"type:varchar(100);not null"`
 	Age     int     `gorm:"type:int"`

@@ -1,8 +1,8 @@
 package runtimefixture
 
 import (
-	"gorm.io/gen"
-	fixture "gorm.io/gen/tests/fixture/model"
+	"github.com/ormy-go/gen"
+	fixture "github.com/ormy-go/gen/tests/fixture/model"
 )
 
 // Generate writes the checked-in runtime query fixture to outPath.

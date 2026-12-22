@@ -6,10 +6,10 @@ import (
 	"regexp"
 	"strings"
 
-	"gorm.io/gen/field"
-	"gorm.io/gen/internal/generate"
-	"gorm.io/gen/internal/model"
-	"gorm.io/gorm/schema"
+	"github.com/ormy-go/gen/field"
+	"github.com/ormy-go/gen/internal/generate"
+	"github.com/ormy-go/gen/internal/model"
+	"github.com/ormy-go/ormy/schema"
 )
 
 // ModelOpt field option

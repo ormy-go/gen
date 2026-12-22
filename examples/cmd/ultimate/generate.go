@@ -1,11 +1,11 @@
 package main
 
 import (
-	"gorm.io/gen"
-	"gorm.io/gen/examples/conf"
-	"gorm.io/gen/examples/dal"
-	"gorm.io/gen/examples/dal/model"
-	"gorm.io/gorm"
+	"github.com/ormy-go/gen"
+	"github.com/ormy-go/gen/examples/conf"
+	"github.com/ormy-go/gen/examples/dal"
+	"github.com/ormy-go/gen/examples/dal/model"
+	"github.com/ormy-go/ormy"
 )
 
 func init() {
@@ -14,9 +14,9 @@ func init() {
 	prepare(dal.DB) // prepare table for generate
 }
 
-var dataMap = map[string]func(gorm.ColumnType) (dataType string){
-	"int":  func(columnType gorm.ColumnType) (dataType string) { return "int64" },
-	"json": func(columnType gorm.ColumnType) string { return "json.RawMessage" },
+var dataMap = map[string]func(ormy.ColumnType) (dataType string){
+	"int":  func(columnType ormy.ColumnType) (dataType string) { return "int64" },
+	"json": func(columnType ormy.ColumnType) string { return "json.RawMessage" },
 }
 
 func main() {

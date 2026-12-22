@@ -6,10 +6,10 @@ import (
 	"path/filepath"
 	"strings"
 
-	"gorm.io/gorm"
-	"gorm.io/gorm/utils/tests"
+	"github.com/ormy-go/ormy"
+	"github.com/ormy-go/ormy/utils/tests"
 
-	"gorm.io/gen/internal/model"
+	"github.com/ormy-go/gen/internal/model"
 )
 
 // GenerateMode generate mode
@@ -31,7 +31,7 @@ const (
 
 // Config generator's basic configuration
 type Config struct {
-	db *gorm.DB // db connection
+	db *ormy.DB // db connection
 
 	OutPath      string // query code path
 	OutFile      string // query code file name, default: gen.go
@@ -64,7 +64,7 @@ type Config struct {
 	modelNameNS func(tableName string) (modelName string)
 	fileNameNS  func(tableName string) (fileName string)
 
-	dataTypeMap    map[string]func(columnType gorm.ColumnType) (dataType string)
+	dataTypeMap    map[string]func(columnType ormy.ColumnType) (dataType string)
 	fieldJSONTagNS func(columnName string) (tagContent string)
 
 	modelOpts []ModelOpt
@@ -104,7 +104,7 @@ func (cfg *Config) WithFileNameStrategy(ns func(tableName string) (fileName stri
 }
 
 // WithDataTypeMap specify data type mapping relationship, only work when syncing table from db
-func (cfg *Config) WithDataTypeMap(newMap map[string]func(columnType gorm.ColumnType) (dataType string)) {
+func (cfg *Config) WithDataTypeMap(newMap map[string]func(columnType ormy.ColumnType) (dataType string)) {
 	cfg.dataTypeMap = newMap
 }
 
@@ -169,7 +169,7 @@ func (cfg *Config) Revise() (err error) {
 	cfg.queryPkgName = filepath.Base(cfg.OutPath)
 
 	if cfg.db == nil {
-		cfg.db, _ = gorm.Open(tests.DummyDialector{})
+		cfg.db, _ = ormy.Open(tests.DummyDialector{})
 	}
 
 	return nil

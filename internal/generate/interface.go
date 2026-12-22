@@ -5,9 +5,9 @@ import (
 	"strconv"
 	"strings"
 
-	"gorm.io/gen/internal/diagnostic"
-	"gorm.io/gen/internal/model"
-	"gorm.io/gen/internal/parser"
+	"github.com/ormy-go/gen/internal/diagnostic"
+	"github.com/ormy-go/gen/internal/model"
+	"github.com/ormy-go/gen/internal/parser"
 )
 
 // InterfaceMethod interface's method

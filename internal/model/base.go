@@ -4,8 +4,8 @@ import (
 	"bytes"
 	"strings"
 
-	"gorm.io/gen/field"
-	"gorm.io/gorm/schema"
+	"github.com/ormy-go/gen/field"
+	"github.com/ormy-go/ormy/schema"
 )
 
 const (
