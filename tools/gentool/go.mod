@@ -5,7 +5,7 @@ go 1.25.0
 require (
 	github.com/ormy-go/gen v0.0.0-00010101000000-000000000000
 	github.com/ormy-go/mysql v0.1.0
-	github.com/ormy-go/ormy v0.1.0
+	github.com/ormy-go/ormy v0.2.0
 	github.com/ormy-go/postgres v0.1.0
 	github.com/ormy-go/sqlite v0.1.0
 	github.com/ormy-go/sqlserver v0.1.0
@@ -27,9 +27,9 @@ require (
 	github.com/kr/text v0.2.0 // indirect
 	github.com/mattn/go-sqlite3 v1.14.53 // indirect
 	github.com/microsoft/go-mssqldb v1.12.0 // indirect
-	github.com/ormy-go/datatypes v0.0.0-20261222012651-a7e483a0c5f4 // indirect
-	github.com/ormy-go/dbresolver v0.0.0-20261222012651-687f6591b059 // indirect
-	github.com/ormy-go/hints v0.0.0-20261222012651-0132f8cfac8f // indirect
+	github.com/ormy-go/datatypes v0.1.0 // indirect
+	github.com/ormy-go/dbresolver v0.1.0 // indirect
+	github.com/ormy-go/hints v0.1.0 // indirect
 	github.com/rogpeppe/go-internal v1.16.0 // indirect
 	github.com/shopspring/decimal v1.4.0 // indirect
 	golang.org/x/crypto v0.55.0 // indirect

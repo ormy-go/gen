@@ -3,10 +3,10 @@ module github.com/ormy-go/gen
 go 1.25.0
 
 require (
-	github.com/ormy-go/datatypes v0.0.0-20261222012651-a7e483a0c5f4
-	github.com/ormy-go/dbresolver v0.0.0-20261222012651-687f6591b059
-	github.com/ormy-go/hints v0.0.0-20261222012651-0132f8cfac8f
-	github.com/ormy-go/ormy v0.1.0
+	github.com/ormy-go/datatypes v0.1.0
+	github.com/ormy-go/dbresolver v0.1.0
+	github.com/ormy-go/hints v0.1.0
+	github.com/ormy-go/ormy v0.2.0
 	golang.org/x/exp v0.0.0-20240112132812-db7319d0e0e3
 	golang.org/x/tools v0.49.0
 )
