@@ -3,7 +3,7 @@ module github.com/ormy-go/gen/tools/gentool
 go 1.25.0
 
 require (
-	github.com/ormy-go/gen v0.0.0-00010101000000-000000000000
+	github.com/ormy-go/gen v0.1.0
 	github.com/ormy-go/mysql v0.1.0
 	github.com/ormy-go/ormy v0.2.0
 	github.com/ormy-go/postgres v0.1.0
@@ -39,5 +39,3 @@ require (
 	golang.org/x/text v0.41.0 // indirect
 	golang.org/x/tools v0.49.0 // indirect
 )
-
-replace github.com/ormy-go/gen => ../../

@@ -54,6 +54,8 @@ github.com/ormy-go/datatypes v0.1.0 h1:tI4vXFhaqppxEsAsxVBvdgDY8OUFrYKc3INxV0/Ba
 github.com/ormy-go/datatypes v0.1.0/go.mod h1:VHTPfngMWyvzHSQBXpN0tkj6/CqhGND+IglRek2cq4g=
 github.com/ormy-go/dbresolver v0.1.0 h1:l6q3d8IA9bJ7hXRus7KF6tKEFVnwXtfb5YhBlNYdbh0=
 github.com/ormy-go/dbresolver v0.1.0/go.mod h1:f/nop+Gjo2D/etBJsqaEg4NQuGSawjeYDovH9mrk+xs=
+github.com/ormy-go/gen v0.1.0 h1:nAwpkVcnj/nGp6QQLdhtbYcmBGuV9sZcp/xRn+JcYgQ=
+github.com/ormy-go/gen v0.1.0/go.mod h1:MDbvjkG91pIrCNNEY6pqTWQnlK5BpP9eTKRU9EQWDsM=
 github.com/ormy-go/hints v0.1.0 h1:bdio8S4wcGgzdqz+k9u39h6rN0jZ62ppRXvl7RTcngM=
 github.com/ormy-go/hints v0.1.0/go.mod h1:lCFUoj5EQGTKUbvqAjpUS/8sozPqjMyx5n/l5P/R8NQ=
 github.com/ormy-go/mysql v0.1.0 h1:p24mvNKYc3rLZwG4Y1iJ0Koc3pABF9HGq4Giysoe1nQ=
